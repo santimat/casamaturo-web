@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="47.8861" height="34.57" viewBox="0 0 47.8861 34.57" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="saddle-and-seatpost">
+<path id="Vector" d="M29.1002 33.6604L22.1002 11.6604" stroke-width="6" stroke="#242B30"/>
+<path id="Vector_2" d="M27.1002 28.6604L22.1002 13.6604" stroke="#737B80"/>
+<path id="Vector_3" d="M11.1002 6.66036L20.1002 13.6604L34.1002 8.66036" stroke-width="1.6" stroke-linejoin="round" stroke="#7F898F"/>
+<path id="Vector_4" d="M2.10023 0.660359C10.1002 -0.339641 17.1002 3.66036 27.1002 3.66036H45.1002C47.7669 4.32703 48.1002 5.66036 46.1002 7.66036C37.1002 10.6604 15.1002 9.66036 4.10023 7.66036C0.100225 6.99369 -0.566441 4.66036 2.10023 0.660359Z" fill="url(#paint0_linear_0_24)" stroke="#171D21"/>
+<path id="Vector_5" d="M5.10022 1.66036C17.1002 4.66036 30.1002 5.66036 42.1002 4.66036" stroke="#656D73"/>
+<path id="Vector_6" d="M25.1002 31.6604L32.1002 29.6604" stroke-width="4" stroke="#30373C"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_24" x1="0.500225" y1="0.499865" x2="0.500225" y2="9.55375" gradientUnits="userSpaceOnUse">
+<stop stop-color="#454B50"/>
+<stop offset="1" stop-color="#1C2024"/>
+</linearGradient>
+</defs>
+</svg>

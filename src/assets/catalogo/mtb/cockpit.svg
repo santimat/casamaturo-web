@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="200.825" height="102.403" viewBox="0 0 200.825 102.403" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="cockpit">
+<path id="Vector" d="M161.324 27.0226L154.324 13.0226" stroke-width="7" stroke="#20282D"/>
+<path id="Vector_2" d="M150.324 14.0226L154.324 8.02258L175.324 3.02258L178.324 8.02258L158.324 18.0226L150.324 14.0226Z" fill="url(#paint0_linear_0_13)" stroke="#182126"/>
+<path id="Vector_3" d="M156.324 11.0226L173.324 6.02258" stroke="#576269"/>
+<path id="Vector_4" d="M168.324 4.02258L179.324 2.02258L195.324 4.02258" stroke-width="4" stroke-linecap="round" stroke="#252D33"/>
+<path id="Vector_5" d="M187.324 3.02258L198.324 4.02258" stroke-width="5" stroke-linecap="round" stroke="#141B20"/>
+<path id="Vector_6" d="M188.324 2.02258L196.324 3.02258" stroke="#59646B"/>
+<path id="Vector_7" d="M185.324 6.02258L187.324 11.0226L197.324 14.0226" stroke-width="2.2" stroke-linecap="round" stroke="#3F4A52"/>
+<path id="Vector_8" d="M186.324 10.0226C204.324 13.0226 192.324 42.0226 177.324 54.0226L196.324 92.0226" stroke-width="1.2" stroke="#333D44"/>
+<path id="Vector_9" d="M182.324 9.02258C190.324 23.0226 178.324 31.0226 155.324 35.0226L61.3244 50.0226L0.324367 102.023" stroke="#434B50"/>
+<path id="Vector_10" d="M155.324 14.8226C156.318 14.8226 157.124 14.0167 157.124 13.0226C157.124 12.0285 156.318 11.2226 155.324 11.2226C154.33 11.2226 153.524 12.0285 153.524 13.0226C153.524 14.0167 154.33 14.8226 155.324 14.8226Z" fill="#A4ADB3" stroke-width="0.6" stroke="#1C252B"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_13" x1="150.324" y1="3.02258" x2="150.324" y2="18.0226" gradientUnits="userSpaceOnUse">
+<stop stop-color="#454B50"/>
+<stop offset="1" stop-color="#1C2024"/>
+</linearGradient>
+</defs>
+</svg>

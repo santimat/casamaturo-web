@@ -1,0 +1,419 @@
+---
+import Base from '@/layouts/Base.astro';
+import Logo from '@/components/Logo.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import BikeArt from '@/components/BikeArt.astro';
+
+// 04 · Detalle de bicicleta. The site is static and the API has no detail endpoint, so the bike is
+// found on the client by the slug in the URL: /bicicleta?slug=beone-xb-200-29
+const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hover:opacity-90';
+---
+
+<Base title="Bicicleta — Casa Maturo">
+  <!-- Navegación -->
+  <header class="flex min-h-16 items-center border-b border-charcoal px-6 py-3 md:h-24 md:px-16 md:py-0">
+    <Logo />
+  </header>
+
+  <main data-detalle>
+    <!-- Ruta del producto -->
+    <nav
+      class="flex flex-col gap-1 px-6 py-4 whitespace-pre md:flex-row md:items-center md:justify-between md:gap-6 md:px-16 md:py-7"
+      aria-label="Ruta del producto"
+    >
+      <a href="/#catalogo" class="self-start text-sm leading-[22px] hover:underline md:leading-6">←  Volver al catálogo</a>
+      <ol class="flex flex-wrap text-xs leading-[18px] md:text-[13px] md:leading-6">
+        <li><a href="/#catalogo" class="hover:underline">Bicicletas</a></li>
+        <li data-crumb hidden>  /  <span data-f="category"></span></li>
+        <li data-crumb hidden aria-current="page">  /  <span data-f="name"></span></li>
+      </ol>
+    </nav>
+
+    <!-- Loading -->
+    <div class="grid animate-pulse grid-cols-1 gap-8 px-6 pb-8 md:px-16 lg:grid-cols-2 lg:items-start lg:gap-12 lg:pt-2 lg:pb-16 xl:gap-16" aria-hidden="true" data-skeleton>
+      <div class="aspect-[4/3] rounded-xl bg-charcoal/10 md:rounded-lg"></div>
+      <div class="flex flex-col gap-5">
+        <div class="h-4 w-48 rounded bg-charcoal/10"></div>
+        <div class="h-12 w-3/4 rounded bg-charcoal/10 md:h-14"></div>
+        <div class="h-12 rounded bg-charcoal/10"></div>
+        <div class="h-9 w-40 rounded bg-charcoal/10"></div>
+        <div class="h-12 rounded-[28px] bg-charcoal/10 md:h-14"></div>
+        <div class="mt-4 flex flex-col gap-3 border-t border-charcoal/20 pt-7">
+          <div class="h-9 w-56 rounded bg-charcoal/10"></div>
+          <div class="h-10 rounded bg-charcoal/10"></div>
+          <div class="h-10 rounded bg-charcoal/10"></div>
+          <div class="h-10 rounded bg-charcoal/10"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Not found / error -->
+    <div class="hidden flex-col items-start gap-4 px-6 pt-6 pb-16 md:px-16 md:pt-10 md:pb-24" role="status" data-estado>
+      <h1 class="text-[30px] leading-[33px] font-bold md:text-4xl md:leading-[1.1]" data-estado-titulo></h1>
+      <p class="text-base leading-6" data-estado-texto></p>
+      <div class="flex flex-wrap gap-3">
+        <button type="button" class:list={[consultar, 'hidden px-[22px] py-3 text-base leading-6']} data-reintentar>Reintentar</button>
+        <a href="/#catalogo" class="rounded-[28px] border border-charcoal px-[22px] py-3 text-base leading-6">Ver catálogo</a>
+      </div>
+    </div>
+
+    <div hidden data-contenido>
+      <!-- Presentación y ficha técnica en dos columnas -->
+      <section class="grid grid-cols-1 gap-8 px-6 pb-10 md:px-16 lg:grid-cols-2 lg:items-start lg:gap-12 lg:pt-2 lg:pb-16 xl:gap-16" aria-labelledby="bici-nombre">
+        <!-- Columna izquierda: imagen y galería -->
+        <figure class="flex flex-col gap-2 md:gap-3 lg:sticky lg:top-8">
+          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-olive md:rounded-lg" data-f="media"></div>
+          <div class="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="group" aria-label="Fotos de la bicicleta" data-f="thumbs" hidden></div>
+          <figcaption class="flex items-center justify-between gap-4 text-xs leading-[18px] md:items-start md:text-[13px] md:leading-6">
+            <span><span data-f="name"></span> · <span data-f="media-caption">Vista lateral</span></span>
+            <span class="text-[11px] md:text-xs" data-f="label"></span>
+          </figcaption>
+        </figure>
+
+        <!-- Columna derecha: título, descripción, consulta y ficha técnica -->
+        <div class="flex flex-col gap-8 md:gap-10">
+          <div class="flex flex-col gap-4 md:gap-5">
+            <div class="flex flex-col gap-2 md:gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <p class="text-[11px] leading-[17px] md:text-xs md:leading-6"><span data-f="label"></span> · LA COLECCIÓN / 2026</p>
+                <span
+                  class="rounded-full border border-charcoal px-2.5 py-0.5 font-heading text-xs leading-tight font-bold tracking-tight tabular-nums"
+                  data-f="number"
+                  hidden
+                ></span>
+              </div>
+              <h1 id="bici-nombre" class="text-[38px] leading-[42px] font-bold tracking-[-0.04em] md:text-[52px] md:leading-[1.1]" data-f="name"></h1>
+              <p class="text-base leading-6" data-f="description"></p>
+            </div>
+            <p class="font-heading text-[30px] leading-[34px] font-bold md:text-4xl md:leading-[1.1]" data-f="price"></p>
+            <div class="flex flex-col gap-2 md:gap-3" data-f="sizes">
+              <p class="text-sm leading-6">Talles</p>
+              <ul class="flex flex-wrap gap-2 md:gap-2.5" data-f="size-list"></ul>
+            </div>
+            <div class="flex flex-col gap-2 md:gap-3">
+              <button type="button" class:list={[consultar, 'h-12 w-full px-3 text-base leading-6 md:h-14 md:px-[22px]']} data-f="ask">Consultar</button>
+              <p class="text-sm leading-5 md:leading-6">Consultanos por disponibilidad y opciones de pago.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-5 border-t border-charcoal pt-7 md:gap-6" aria-labelledby="ficha-titulo">
+            <div class="flex flex-col gap-2 md:gap-3">
+              <h2 id="ficha-titulo" class="text-[28px] leading-[31px] font-bold md:text-3xl md:leading-[1.1]">Cada detalle<br />hace al camino.</h2>
+              <p class="text-base leading-6">Conocé las características de <span data-f="name"></span> antes de tu próxima salida.</p>
+            </div>
+            <dl class="flex flex-col text-base leading-6" data-f="specs"></dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- Otras bicicletas -->
+      <section hidden class="flex flex-col gap-[18px] border-t border-charcoal px-6 pt-7 pb-8 md:gap-6 md:px-16 md:py-12" aria-labelledby="otras-titulo" data-otras-seccion>
+        <div class="flex flex-col items-start gap-1 md:flex-row md:items-center md:justify-between md:gap-6">
+          <h2 id="otras-titulo" class="text-[28px] leading-[31px] font-bold md:text-[40px] md:leading-[44px] md:tracking-[-0.03em]">Hay más caminos por descubrir.</h2>
+          <a
+            href="/#catalogo"
+            class="shrink-0 text-sm leading-6 hover:underline md:rounded-3xl md:border md:border-charcoal md:px-4 md:py-2.5 md:leading-5 md:transition-colors md:hover:bg-charcoal md:hover:text-cream md:hover:no-underline"
+          >
+            Ver catálogo →
+          </a>
+        </div>
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4" data-otras></div>
+      </section>
+    </div>
+  </main>
+
+  <SiteFooter />
+
+  <template data-spec-template>
+    <div class="flex items-center justify-between gap-6 border-t border-charcoal py-2.5 md:items-start md:py-3.5">
+      <dt></dt>
+      <dd class="text-right"></dd>
+    </div>
+  </template>
+
+  <template data-size-template>
+    <li class="grid h-11 min-w-12 place-items-center rounded-md border border-charcoal px-3 text-base leading-6 md:h-auto md:px-[22px] md:py-3"></li>
+  </template>
+
+  <template data-otra-template>
+    <article
+      class="flex flex-col gap-2.5 overflow-hidden rounded-2xl border border-charcoal bg-cream p-2.5 shadow-[0_4px_12px_0_#4c454124] md:gap-0 md:p-0 md:shadow-none"
+    >
+      <div class="flex items-center gap-3 md:contents">
+        <a
+          class="relative block size-[126px] shrink-0 overflow-hidden rounded-lg bg-gold md:h-[190px] md:w-full md:rounded-none"
+          tabindex="-1"
+          aria-hidden="true"
+          data-slot="media"
+        ></a>
+        <div class="flex min-w-0 flex-1 flex-col gap-1 md:gap-[3px] md:px-4 md:pt-4 md:pb-3">
+          <div class="flex items-center justify-between gap-2 md:justify-start">
+            <p class="text-[11px] leading-4 md:tracking-[0.12em]" data-slot="label"></p>
+            <span
+              class="rounded-full border border-charcoal px-2 py-0.5 font-heading text-[11px] leading-none font-bold tracking-tight tabular-nums"
+              data-slot="number"
+              hidden
+            ></span>
+          </div>
+          <h3 class="text-[23px] leading-[26px] font-bold md:text-[22px] md:leading-[26px] md:tracking-[-0.02em]">
+            <a class="hover:underline" data-slot="name"></a>
+          </h3>
+          <p class="font-heading text-[19px] leading-[22px] font-bold md:text-[20px] md:leading-[1.1]" data-slot="price"></p>
+        </div>
+      </div>
+      <div class="flex w-full items-center gap-2.5 md:mt-auto md:px-4 md:pb-4">
+        <button
+          type="button"
+          class="flex h-11 min-w-0 flex-1 items-center justify-center rounded-3xl border border-charcoal px-3 text-sm leading-5 whitespace-nowrap text-charcoal transition-colors hover:bg-charcoal/10"
+          data-slot="ask"
+        >
+          Consultar
+        </button>
+        <a
+          class="flex h-11 min-w-0 flex-1 items-center justify-center rounded-3xl bg-charcoal px-3 text-sm leading-5 font-semibold whitespace-pre text-cream transition-opacity hover:opacity-90"
+          data-slot="detail"
+        >
+          {'Ver ficha  →'}
+        </a>
+      </div>
+    </article>
+  </template>
+
+  <!-- Illustration per style while the API has no photos: large for the product view, small for the others -->
+  <template data-art="mtb"><BikeArt categoria="mtb" class="w-[88.7%] md:w-[93.9%]" /></template>
+  <template data-art="urbana"><BikeArt categoria="urbana" class="w-[88.7%] md:w-[93.9%]" /></template>
+  <template data-art-small="mtb">
+    <BikeArt categoria="mtb" class="absolute top-[16.29px] left-[5px] w-[124px] md:top-1/2 md:left-1/2 md:w-[86%] md:-translate-x-1/2 md:-translate-y-1/2" />
+  </template>
+  <template data-art-small="urbana">
+    <BikeArt categoria="urbana" class="absolute top-[16.29px] left-[5px] w-[124px] md:top-[calc(50%-5px)] md:left-1/2 md:w-[86%] md:-translate-x-1/2 md:-translate-y-1/2" />
+  </template>
+</Base>
+
+<script>
+  import { getBikeBySlug, getBikes } from '@/services/bikes';
+  import type { Bike, Category } from '@/schemas/bikes';
+  import { describeApiError } from '@/lib/apiError';
+  import { CATEGORY_LABELS, bikeHref, bikeImages, bikeName, bikeSpecRows, formatBikeNumber, formatPrice } from '@/lib/bikeFormat';
+
+  const ART: Record<Category, string> = { mountain: 'mtb', urban: 'urbana', beach: 'urbana', foldable: 'urbana', kids: 'urbana' };
+  const OTHERS = 4;
+
+  const root = document.querySelector<HTMLElement>('[data-detalle]')!;
+  const $ = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
+  const skeleton = $<HTMLElement>('[data-skeleton]');
+  const contenido = $<HTMLElement>('[data-contenido]');
+  const estado = $<HTMLElement>('[data-estado]');
+  const reintentar = $<HTMLButtonElement>('[data-reintentar]');
+  const slug = new URLSearchParams(location.search).get('slug') ?? '';
+
+  /** Fills every [data-f=field] (the name appears in several places); hides it when there's no value */
+  const fill = (field: string, text: string | null) =>
+    root.querySelectorAll<HTMLElement>(`[data-f="${field}"]`).forEach((el) => {
+      el.textContent = text ?? '';
+      el.hidden = !text;
+    });
+
+  const clone = <T extends Element>(selector: string) => ($<HTMLTemplateElement>(selector).content.firstElementChild as T).cloneNode(true) as T;
+
+  function show(view: 'loading' | 'ready' | 'message') {
+    skeleton.hidden = view !== 'loading';
+    skeleton.classList.toggle('grid', view === 'loading');
+    contenido.hidden = view !== 'ready';
+    estado.classList.toggle('hidden', view !== 'message');
+    estado.classList.toggle('flex', view === 'message');
+  }
+
+  function showMessage(title: string, text: string, retry: boolean) {
+    $('[data-estado-titulo]').textContent = title;
+    $('[data-estado-texto]').textContent = text;
+    reintentar.classList.toggle('hidden', !retry);
+    show('message');
+  }
+
+  function render(bike: Bike) {
+    const name = bikeName(bike);
+    const labels = CATEGORY_LABELS[bike.category];
+    document.title = `${name} — Casa Maturo`;
+    fill('name', name);
+    fill('number', formatBikeNumber(bike.bikeNumber));
+    if (bike.bikeNumber != null) {
+      root.querySelector<HTMLElement>('[data-f="number"]')?.setAttribute('aria-label', `Bicicleta número ${bike.bikeNumber}`);
+    }
+    fill('category', labels.name);
+    fill('label', labels.label);
+    fill('description', bike.description);
+    fill('price', formatPrice(bike.salePrice) ?? 'Precio a consultar');
+    root.querySelectorAll<HTMLElement>('[data-crumb]').forEach((el) => (el.hidden = false));
+
+    const media = $<HTMLElement>('[data-f="media"]');
+    const thumbs = $<HTMLElement>('[data-f="thumbs"]');
+    const artTemplate = $<HTMLTemplateElement>(`[data-art="${ART[bike.category]}"]`);
+    const images = bikeImages(bike);
+
+    const showIllustration = () => {
+      media.replaceChildren(artTemplate.content.cloneNode(true));
+      media.setAttribute('role', 'img');
+      media.setAttribute('aria-label', `Ilustración de ${name}, vista lateral`);
+      fill('media-caption', 'Vista lateral');
+    };
+
+    const showPhoto = (index: number) => {
+      const url = images[index];
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = images.length > 1 ? `${name} — foto ${index + 1} de ${images.length}` : name;
+      img.decoding = 'async';
+      img.className = 'absolute inset-0 size-full object-cover';
+      img.addEventListener('error', showIllustration, { once: true });
+      media.removeAttribute('role');
+      media.removeAttribute('aria-label');
+      media.replaceChildren(img);
+      fill('media-caption', images.length > 1 ? `Foto ${index + 1} de ${images.length}` : 'Foto del producto');
+      thumbs.querySelectorAll<HTMLButtonElement>('button').forEach((btn, i) => {
+        btn.setAttribute('aria-pressed', String(i === index));
+      });
+    };
+
+    thumbs.replaceChildren();
+    thumbs.hidden = images.length <= 1;
+    if (images.length > 0) {
+      if (images.length > 1) {
+        thumbs.append(
+          ...images.map((url, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className =
+              'relative h-14 w-[72px] shrink-0 overflow-hidden rounded-lg border border-charcoal/30 bg-olive/30 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal aria-pressed:border-charcoal aria-pressed:ring-2 aria-pressed:ring-charcoal md:h-16 md:w-20';
+            button.setAttribute('aria-label', `Ver foto ${index + 1} de ${images.length}`);
+            button.setAttribute('aria-pressed', String(index === 0));
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.className = 'absolute inset-0 size-full object-cover';
+            img.addEventListener('error', () => button.remove(), { once: true });
+            button.append(img);
+            button.addEventListener('click', () => showPhoto(index));
+            return button;
+          })
+        );
+      }
+      showPhoto(0);
+    } else {
+      showIllustration();
+    }
+
+    // The API gives one frame size per bike
+    $<HTMLElement>('[data-f="sizes"]').hidden = !bike.frameSize;
+    $<HTMLElement>('[data-f="size-list"]').replaceChildren(
+      ...(bike.frameSize ? [bike.frameSize] : []).map((size) => {
+        const li = clone<HTMLLIElement>('[data-size-template]');
+        li.textContent = size;
+        return li;
+      })
+    );
+    $('[data-f="ask"]').setAttribute('aria-label', `Consultar por ${name}`);
+
+    $<HTMLElement>('[data-f="specs"]').replaceChildren(
+      ...bikeSpecRows(bike).map(([label, value]) => {
+        const row = clone<HTMLElement>('[data-spec-template]');
+        row.querySelector('dt')!.textContent = label;
+        row.querySelector('dd')!.textContent = value;
+        return row;
+      })
+    );
+  }
+
+  function renderOther(bike: Bike, index: number) {
+    const card = clone<HTMLElement>('[data-otra-template]');
+    const slot = <T extends HTMLElement>(name: string) => card.querySelector<T>(`[data-slot="${name}"]`)!;
+    const name = bikeName(bike);
+    const media = slot<HTMLAnchorElement>('media');
+    // Figma: gold first, then olive
+    if (index % 2 === 1) media.classList.replace('bg-gold', 'bg-olive');
+    media.href = bikeHref(bike);
+    const smallArt = $<HTMLTemplateElement>(`[data-art-small="${ART[bike.category]}"]`);
+    const [cover] = bikeImages(bike);
+    if (cover) {
+      const img = document.createElement('img');
+      img.src = cover;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.className = 'absolute inset-0 size-full object-cover';
+      img.addEventListener('error', () => img.replaceWith(smallArt.content.cloneNode(true)), { once: true });
+      media.append(img);
+    } else {
+      media.append(smallArt.content.cloneNode(true));
+    }
+    slot('label').textContent = CATEGORY_LABELS[bike.category].label;
+    const number = formatBikeNumber(bike.bikeNumber);
+    const numberEl = slot('number');
+    numberEl.textContent = number ?? '';
+    numberEl.hidden = !number;
+    if (bike.bikeNumber != null) {
+      numberEl.setAttribute('aria-label', `Bicicleta número ${bike.bikeNumber}`);
+    }
+    const href = bikeHref(bike);
+    const link = slot<HTMLAnchorElement>('name');
+    link.textContent = name;
+    link.href = href;
+    slot('price').textContent = formatPrice(bike.salePrice) ?? 'Precio a consultar';
+    slot('ask').setAttribute('aria-label', `Consultar por ${name}`);
+    const detail = slot<HTMLAnchorElement>('detail');
+    detail.href = href;
+    detail.setAttribute('aria-label', `Ver ficha de ${name}`);
+    return card;
+  }
+
+  /** "Hay más caminos": other bikes, same style first. Hidden when there are none or the request fails. */
+  async function loadOthers(bike: Bike) {
+    const section = $<HTMLElement>('[data-otras-seccion]');
+    const list = $<HTMLElement>('[data-otras]');
+    try {
+      const [same, newest] = await Promise.all([
+        getBikes({ category: bike.category, pageSize: OTHERS + 1 }),
+        getBikes({ pageSize: OTHERS + 1 }),
+      ]);
+      const seen = new Set([bike.id]);
+      const others = [...same.items, ...newest.items].filter((item) => !seen.has(item.id) && seen.add(item.id)).slice(0, OTHERS);
+      list.replaceChildren(...others.map(renderOther));
+      section.hidden = others.length === 0;
+    } catch (error) {
+      console.error(error);
+      section.hidden = true;
+    }
+  }
+
+  async function load() {
+    show('loading');
+    try {
+      const bike = await getBikeBySlug(slug);
+      if (!bike) {
+        showMessage('No encontramos esta bici.', 'Puede que ya no esté en el catálogo. Mirá las otras bicis que tenemos.', false);
+        return;
+      }
+      render(bike);
+      show('ready');
+      loadOthers(bike);
+    } catch (error) {
+      const { kind, message } = describeApiError(error);
+      if (kind === 'filters') {
+        // the slug in the URL isn't valid: no bike can have it
+        showMessage('No encontramos esta bici.', 'Revisá el enlace o buscala en el catálogo.', false);
+        return;
+      }
+      console.error(`Detalle (${kind}):`, error);
+      showMessage(
+        'No pudimos cargar la bici.',
+        kind === 'request' ? 'Algo salió mal al pedir esta bici. Intentá de nuevo.' : message,
+        true
+      );
+    }
+  }
+
+  reintentar.addEventListener('click', load);
+  load();
+</script>

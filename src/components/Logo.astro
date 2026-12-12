@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import rueda from '@/assets/icons/logo-rueda.svg';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<!-- Casa Maturo · Logo en línea: "CASA MATUR" + wheel standing in for the final "O" -->
+<a href="/" class:list={['inline-flex items-center gap-[3.053px] text-charcoal md:gap-1', className]} aria-label="Casa Maturo, inicio">
+  <span class="font-heading text-[24.421px] leading-none md:text-[32px] font-bold tracking-[-0.01em] whitespace-nowrap" aria-hidden="true">
+    CASA MATUR
+  </span>
+  <span class="relative size-[17.393px] shrink-0 md:size-[22.791px]" aria-hidden="true">
+    <Image src={rueda} alt="" class="absolute -inset-[6.45%] block size-[112.9%] max-w-none" />
+  </span>
+</a>

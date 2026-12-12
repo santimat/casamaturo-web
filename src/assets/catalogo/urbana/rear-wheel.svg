@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="rear-wheel">
+<path id="Vector" d="M124.5 64C124.5 97.4132 97.4132 124.5 64 124.5C30.5868 124.5 3.5 97.4132 3.5 64C3.5 30.5868 30.5868 3.5 64 3.5C97.4132 3.5 124.5 30.5868 124.5 64Z" stroke-width="7" stroke="#373633"/>
+<path id="Vector_2" d="M123.5 64C123.5 96.8609 96.8609 123.5 64 123.5C31.1391 123.5 4.5 96.8609 4.5 64C4.5 31.1391 31.1391 4.5 64 4.5C96.8609 4.5 123.5 31.1391 123.5 64Z" stroke-width="4.3" stroke="#D7C8AA"/>
+<path id="Vector_3" d="M120 64C120 94.9279 94.9279 120 64 120C33.0721 120 8 94.9279 8 64C8 33.0721 33.0721 8 64 8C94.9279 8 120 33.0721 120 64Z" stroke-width="1.7" stroke="#8D928D"/>
+<path id="Vector_4" d="M118.7 64C118.7 94.21 94.21 118.7 64 118.7C33.79 118.7 9.3 94.21 9.3 64C9.3 33.79 33.79 9.3 64 9.3C94.21 9.3 118.7 33.79 118.7 64Z" stroke-width="0.8" stroke="#DBDCD5"/>
+<path id="Vector_5" d="M64 9L68 62L85 13L61 66L103 25L66 67L115 43L61 62L119 64L64 68L115 85L67 61L103 103L61 64L85 115L67 65L64 119L60 63L43 115L66 61L25 103L62 60L13 85L67 63L9 64L64 60L13 43L61 67L25 25L67 64L43 13L62 67" stroke-width="0.65" stroke="#B4B8B3"/>
+<path id="Vector_6" d="M45 112L47 107" stroke-width="1.5" stroke="#737975"/>
+<path id="Vector_7" d="M64 71C67.866 71 71 67.866 71 64C71 60.134 67.866 57 64 57C60.134 57 57 60.134 57 64C57 67.866 60.134 71 64 71Z" fill="url(#paint0_linear_0_109)" stroke="#7A7D76"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_109" x1="57" y1="57" x2="57" y2="71" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E5E5DF"/>
+<stop offset="0.5" stop-color="#A7AAA6"/>
+<stop offset="1" stop-color="#737975"/>
+</linearGradient>
+</defs>
+</svg>

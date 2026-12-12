@@ -1,0 +1,24 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="50.1" height="45.1" viewBox="0 0 50.1 45.1" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="drivetrain">
+<path id="Vector" d="M17.5 34.5C26.8888 34.5 34.5 26.8888 34.5 17.5C34.5 8.11116 26.8888 0.5 17.5 0.5C8.11116 0.5 0.5 8.11116 0.5 17.5C0.5 26.8888 8.11116 34.5 17.5 34.5Z" fill="url(#paint0_linear_0_246)" stroke="#666B64"/>
+<path id="Vector_2" d="M17.5 30.3C24.5692 30.3 30.3 24.5692 30.3 17.5C30.3 10.4308 24.5692 4.7 17.5 4.7C10.4308 4.7 4.7 10.4308 4.7 17.5C4.7 24.5692 10.4308 30.3 17.5 30.3Z" fill="#4C4541" stroke-width="0.8" stroke="#DBDDD3"/>
+<path id="Vector_3" d="M17.5 5.5V29.5M5.5 17.5H29.5" stroke-width="3.3" stroke="#BFC2B7"/>
+<path id="Vector_4" d="M17.5 22.5C20.2614 22.5 22.5 20.2614 22.5 17.5C22.5 14.7386 20.2614 12.5 17.5 12.5C14.7386 12.5 12.5 14.7386 12.5 17.5C12.5 20.2614 14.7386 22.5 17.5 22.5Z" fill="url(#paint1_linear_0_246)" stroke="#656B64"/>
+<path id="Vector_5" d="M17.5 17.5L34.5 40.5" stroke-width="4.5" stroke-linecap="round" stroke="#727970"/>
+<path id="Vector_6" d="M18.5 17.5L35.5 39.5" stroke-width="2" stroke-linecap="round" stroke="#D6D8CD"/>
+<path id="Vector_7" d="M26.5 38.5H47.5L49.5 44.5H27.5L26.5 38.5Z" fill="#494742" stroke-width="1.2" stroke-linejoin="round" stroke="#92978D"/>
+<path id="Vector_8" d="M30.5 40.5H44.5" stroke-width="0.8" stroke="#BFC0B4"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_246" x1="0.5" y1="0.5" x2="0.5" y2="34.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E5E5DF"/>
+<stop offset="0.5" stop-color="#A7AAA6"/>
+<stop offset="1" stop-color="#737975"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_246" x1="12.5" y1="12.5" x2="12.5" y2="22.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E5E5DF"/>
+<stop offset="0.5" stop-color="#A7AAA6"/>
+<stop offset="1" stop-color="#737975"/>
+</linearGradient>
+</defs>
+</svg>

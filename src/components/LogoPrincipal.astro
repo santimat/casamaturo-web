@@ -1,0 +1,35 @@
+---
+import rueda from '@/assets/icons/logo-principal-rueda.svg';
+import linea from '@/assets/icons/logo-principal-linea.svg';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<!-- Casa Maturo · Logo principal (260 × 125): CASA / MATUR + wheel / line / BICICLETAS -->
+<a
+  href="/"
+  class:list={['relative block h-[125px] w-[260px] shrink-0 overflow-hidden leading-normal text-charcoal', className]}
+  aria-label="Casa Maturo bicicletas, inicio"
+>
+  <span aria-hidden="true">
+    <span class="absolute inset-[18%_39.37%_71.6%_41.79%] text-center text-[10.5px] font-semibold tracking-[6.3px] whitespace-nowrap">
+      CASA
+    </span>
+    <span class="absolute inset-[22.4%_25.19%_24.8%_9.42%] text-right font-heading text-[52px] leading-[67px] font-bold tracking-[-1.04px] whitespace-nowrap">
+      MATUR
+    </span>
+    <span class="absolute inset-[34.45%_8.49%_36.05%_77.33%]">
+      <span class="absolute -inset-[6.45%]">
+        <img src={rueda.src} alt="" class="block size-full max-w-none" />
+      </span>
+    </span>
+    <img src={linea.src} alt="" class="absolute inset-[76%_36.54%_22.4%_36.54%] block size-auto max-w-none" />
+    <span class="absolute inset-[84.8%_37.41%_8.8%_38.36%] text-center text-[7px] font-medium tracking-[2.45px] whitespace-nowrap">
+      BICICLETAS
+    </span>
+  </span>
+</a>

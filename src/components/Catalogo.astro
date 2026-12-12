@@ -1,0 +1,317 @@
+---
+import Logo from '@/components/Logo.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import CatalogCard from '@/components/CatalogCard.astro';
+import search from '@/assets/icons/search.svg';
+import chevron from '@/assets/icons/chevron.svg';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'catalogo' } = Astro.props;
+
+const field =
+  'w-full appearance-none rounded-lg border border-charcoal bg-transparent text-[15px] leading-normal text-charcoal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal disabled:opacity-50';
+const pill =
+  'min-h-11 shrink-0 rounded-3xl px-3.5 py-2.5 text-sm leading-normal transition-colors aria-pressed:bg-charcoal aria-pressed:text-cream md:min-h-0 md:px-5 md:py-2';
+---
+
+<!-- 03 · Catálogo: bikes come from the API (GET /bikes, GET /bikes/filters) -->
+<section id={id} class="bg-cream text-charcoal" data-catalogo>
+  <!-- Encabezado del catálogo -->
+  <header class="flex flex-col gap-2.5 px-6 pt-[30px] pb-6 md:gap-3.5 md:px-16 md:pt-11 md:pb-[72px]">
+    <p class="text-[11px] leading-normal md:text-xs">LA COLECCIÓN / 2026</p>
+    <div class="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+      <h2 class="text-[42px] leading-[43px] font-bold tracking-[-0.04em] md:text-[56px] md:leading-[1.1]">
+        Encontrá tu próxima bici.
+      </h2>
+      <p class="text-[15px] leading-[21px] md:leading-normal">
+        Para ir más lejos.<br />O disfrutar más el camino.
+      </p>
+    </div>
+  </header>
+
+  <!-- Búsqueda y filtros -->
+  <form class="flex flex-col gap-3.5 px-6 md:gap-5 md:px-16" role="search" data-filtros>
+    <div class="flex flex-col gap-2 md:flex-row md:gap-3">
+      <label class="relative block min-w-0 md:flex-1">
+        <span class="sr-only">Buscar bicicleta</span>
+        <img src={search.src} alt="" class="pointer-events-none absolute top-1/2 left-[18px] size-6 -translate-y-1/2" />
+        <input
+          type="search"
+          name="q"
+          maxlength="100"
+          autocomplete="off"
+          placeholder="Buscar por modelo o estilo…"
+          class:list={[field, 'min-h-[50px] py-3 pr-[18px] pl-[58px] placeholder:text-charcoal md:min-h-[54px]']}
+        />
+      </label>
+      <div class="flex gap-2 md:contents">
+        <label class="relative block min-w-0 flex-1 md:w-[150px] md:flex-none">
+          <span class="sr-only">Talle</span>
+          <select name="frameSize" class:list={[field, 'min-h-12 py-[11px] pr-12 pl-3.5 md:min-h-[54px] md:pl-[18px]']} disabled>
+            <option value="">Talle</option>
+          </select>
+          <img src={chevron.src} alt="" class="pointer-events-none absolute top-1/2 right-3.5 size-6 -translate-y-1/2 md:right-[18px]" />
+        </label>
+        <label class="relative block w-[202px] shrink-0 md:w-[226px]">
+          <span class="sr-only">Ordenar por precio</span>
+          <select name="sort" class:list={[field, 'min-h-12 py-[11px] pr-12 pl-3.5 md:min-h-[54px] md:pl-[18px]']}>
+            <option value="">Precio</option>
+            <option value="price_asc">Menor a mayor</option>
+            <option value="price_desc">Mayor a menor</option>
+          </select>
+          <img src={chevron.src} alt="" class="pointer-events-none absolute top-1/2 right-3.5 size-6 -translate-y-1/2 md:right-[18px]" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Categorías y resultados -->
+    <div class="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between md:gap-6">
+      <div
+        class="-mx-6 flex gap-1.5 overflow-x-auto px-6 [scrollbar-width:none] md:mx-0 md:gap-2 md:px-0"
+        role="group"
+        aria-label="Categorías"
+        data-categorias
+      >
+        <button type="button" class={pill} aria-pressed="true" data-categoria="">Todas</button>
+      </div>
+      <p class="shrink-0 text-[13px] leading-normal" aria-live="polite" data-resultados>Cargando bicicletas…</p>
+    </div>
+  </form>
+
+  <!-- Bicicletas -->
+  <div class="px-6 pt-5 pb-11 md:px-16 md:pt-[55px] md:pb-14">
+    <div class="grid gap-[30px] md:grid-cols-2 md:gap-6 lg:grid-cols-3" aria-busy="true" data-lista></div>
+
+    <div class="hidden flex-col items-start gap-4 py-10 text-[15px] leading-normal" data-estado role="status">
+      <p data-estado-texto></p>
+      <button type="button" class="hidden rounded-[28px] border border-charcoal px-[22px] py-3 text-base leading-6" data-reintentar>
+        Reintentar
+      </button>
+    </div>
+
+    <div class="mt-10 hidden justify-center" data-mas-wrap>
+      <button type="button" class="rounded-[28px] border border-charcoal px-[22px] py-3 text-base leading-6 disabled:opacity-50" data-mas>
+        Ver más bicicletas
+      </button>
+    </div>
+  </div>
+
+  <!-- Pie del catálogo -->
+  <SiteFooter />
+
+  <CatalogCard />
+  <template data-pill-template><button type="button" class={pill} aria-pressed="false"></button></template>
+</section>
+
+<script>
+  import axios from 'axios';
+  import { getBikes, getBikeFilterOptions } from '@/services/bikes';
+  import type { Bike, BikeFiltersInput, Category } from '@/schemas/bikes';
+  import { describeApiError } from '@/lib/apiError';
+  import { CATEGORY_LABELS, bikeHref, bikeImages, bikeName, bikeSpecs, formatBikeNumber, formatPrice, resultsLabel } from '@/lib/bikeFormat';
+
+  const PAGE_SIZE = 12;
+  // Illustration per style while the API has no photos
+  const ART: Record<Category, string> = { mountain: 'mtb', urban: 'urbana', beach: 'urbana', foldable: 'urbana', kids: 'urbana' };
+
+  document.querySelectorAll<HTMLElement>('[data-catalogo]').forEach((root) => {
+    const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
+    const form = $<HTMLFormElement>('[data-filtros]');
+    const q = form.elements.namedItem('q') as HTMLInputElement;
+    const frameSize = form.elements.namedItem('frameSize') as HTMLSelectElement;
+    const sort = form.elements.namedItem('sort') as HTMLSelectElement;
+    const pills = $<HTMLElement>('[data-categorias]');
+    const lista = $<HTMLElement>('[data-lista]');
+    const resultados = $<HTMLElement>('[data-resultados]');
+    const estado = $<HTMLElement>('[data-estado]');
+    const estadoTexto = $<HTMLElement>('[data-estado-texto]');
+    const reintentar = $<HTMLButtonElement>('[data-reintentar]');
+    const masWrap = $<HTMLElement>('[data-mas-wrap]');
+    const mas = $<HTMLButtonElement>('[data-mas]');
+    const cardTemplate = $<HTMLTemplateElement>('[data-card-template]');
+    const skeletonTemplate = $<HTMLTemplateElement>('[data-skeleton-template]');
+    const pillTemplate = $<HTMLTemplateElement>('[data-pill-template]');
+
+    let category = '';
+    let page = 1;
+    let shown = 0;
+    let controller: AbortController | undefined;
+    let optionsLoaded = false;
+    /** Whether the last failure was loading the next page (so Retry asks only for that page) */
+    let retryAppend = false;
+    /** Bikes left out so far (invalid data), so the count matches what's shown */
+    let skipped = 0;
+
+    const filters = (): BikeFiltersInput => ({
+      q: q.value,
+      category,
+      frameSize: frameSize.value,
+      sort: sort.value || 'newest',
+      pageSize: PAGE_SIZE,
+    });
+
+    const setText = (card: Element, slot: string, text: string | null) => {
+      const el = card.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
+      el.textContent = text ?? '';
+      el.hidden = !text;
+    };
+
+    const renderCard = (bike: Bike) => {
+      const card = (cardTemplate.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
+      const media = card.querySelector<HTMLElement>('[data-slot="media"]')!;
+      // Figma alternates olive / gold / olive backgrounds
+      if (shown % 3 === 1) media.classList.replace('bg-olive', 'bg-gold');
+      const art = $<HTMLTemplateElement>(`[data-art="${ART[bike.category]}"]`);
+      const name = bikeName(bike);
+      const [cover] = bikeImages(bike);
+      if (cover) {
+        const img = document.createElement('img');
+        img.src = cover;
+        img.alt = name;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.className = 'absolute inset-0 size-full object-cover';
+        img.addEventListener('error', () => img.replaceWith(art.content.cloneNode(true)), { once: true });
+        media.append(img);
+      } else {
+        media.append(art.content.cloneNode(true));
+      }
+
+      const number = formatBikeNumber(bike.bikeNumber);
+      setText(card, 'number', number);
+      if (bike.bikeNumber != null) {
+        card.querySelector<HTMLElement>('[data-slot="number"]')?.setAttribute('aria-label', `Bicicleta número ${bike.bikeNumber}`);
+      }
+      setText(card, 'label', CATEGORY_LABELS[bike.category].label);
+      setText(card, 'name', name);
+      setText(card, 'specs', bikeSpecs(bike));
+      setText(card, 'size', bike.frameSize ? `Talle: ${bike.frameSize}` : null);
+      setText(card, 'price', formatPrice(bike.salePrice) ?? 'Precio a consultar');
+      const href = bikeHref(bike);
+      const view = card.querySelector<HTMLAnchorElement>('[data-slot="view"]')!;
+      view.href = href;
+      view.setAttribute('aria-label', `Ver ${name}`);
+      const detail = card.querySelector<HTMLAnchorElement>('[data-slot="detail"]')!;
+      detail.href = href;
+      detail.setAttribute('aria-label', `Ver ficha de ${name}`);
+      card.querySelector<HTMLButtonElement>('[data-slot="ask"]')?.setAttribute('aria-label', `Consultar por ${name}`);
+      card.querySelector<HTMLAnchorElement>('[data-slot="name"]')!.href = href;
+      card.dataset.slug = bike.slug;
+      shown++;
+      return card;
+    };
+
+    const showState = (text: string | null, retry = false) => {
+      estado.classList.toggle('hidden', !text);
+      estado.classList.toggle('flex', !!text);
+      estadoTexto.textContent = text ?? '';
+      reintentar.classList.toggle('hidden', !retry);
+    };
+
+    /** Loads page 1 (replacing the list) or the next page (appending) */
+    async function load(append = false) {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
+      page = append ? page + 1 : 1;
+
+      showState(null);
+      lista.setAttribute('aria-busy', 'true');
+      if (append) {
+        mas.disabled = true;
+      } else {
+        shown = 0;
+        skipped = 0;
+        masWrap.classList.add('hidden');
+        resultados.textContent = 'Cargando bicicletas…';
+        lista.replaceChildren(...Array.from({ length: 3 }, () => skeletonTemplate.content.cloneNode(true)));
+      }
+
+      try {
+        const response = await getBikes({ ...filters(), page }, signal);
+        const { items, pagination } = response;
+        retryAppend = false;
+        skipped += response.skipped;
+        if (!append) lista.replaceChildren();
+        lista.append(...items.map(renderCard));
+        const total = Math.max(0, pagination.totalItems - skipped);
+        resultados.textContent = resultsLabel(total);
+        masWrap.classList.toggle('hidden', !pagination.hasNextPage);
+        masWrap.classList.toggle('flex', pagination.hasNextPage);
+        if (!total && !pagination.hasNextPage) showState('No encontramos bicis con esos filtros.');
+      } catch (error) {
+        if (axios.isCancel(error)) return; // a newer request replaced this one
+        const { kind, message } = describeApiError(error);
+        console.error(`Catálogo (${kind}):`, error);
+        retryAppend = append;
+        if (append) {
+          // keep the bikes already shown; Retry asks for the same page again
+          page--;
+          masWrap.classList.add('hidden');
+          masWrap.classList.remove('flex');
+        } else {
+          lista.replaceChildren();
+          resultados.textContent = '';
+        }
+        showState(message, true);
+      } finally {
+        if (!signal.aborted) {
+          lista.setAttribute('aria-busy', 'false');
+          mas.disabled = false;
+        }
+      }
+    }
+
+    // Filter options that actually exist in the catalog (no filters that would give zero results)
+    async function loadOptions() {
+      try {
+        const options = await getBikeFilterOptions();
+        pills.append(
+          ...options.categories.map((value) => {
+            const button = (pillTemplate.content.firstElementChild as HTMLButtonElement).cloneNode(true) as HTMLButtonElement;
+            button.dataset.categoria = value;
+            button.textContent = CATEGORY_LABELS[value].pill;
+            return button;
+          })
+        );
+        frameSize.append(...options.frameSizes.map((size) => new Option(`Talle ${size}`, size)));
+        frameSize.disabled = options.frameSizes.length === 0;
+        optionsLoaded = true;
+      } catch (error) {
+        console.error(error); // the catalog still works without the extra filters
+      }
+    }
+
+    pills.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-categoria]');
+      if (!button || button.getAttribute('aria-pressed') === 'true') return;
+      category = button.dataset.categoria ?? '';
+      pills.querySelectorAll('[data-categoria]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      load();
+    });
+
+    let debounce = 0;
+    q.addEventListener('input', () => {
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(() => load(), 300);
+    });
+    frameSize.addEventListener('change', () => load());
+    sort.addEventListener('change', () => load());
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      window.clearTimeout(debounce);
+      load();
+    });
+    reintentar.addEventListener('click', () => {
+      if (!optionsLoaded) loadOptions();
+      load(retryAppend);
+    });
+    mas.addEventListener('click', () => load(true));
+
+    loadOptions();
+    load();
+  });
+</script>

@@ -1,0 +1,309 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  /** Total scroll height for the rotation track (e.g. '260vh') */
+  trackHeight?: string;
+  /** Frame size in px (square) for large canvases (desktop, 2x screens) */
+  width?: number;
+  /** Frame size in px (square) for small canvases (phones); keeps memory low there */
+  smallWidth?: number;
+  /** Accessible description for the bicycle */
+  alt?: string;
+  /** Classes for the square viewport; replaces the default centered sizing */
+  viewportClass?: string;
+  /** Optional id of an anchor placed where the last frame (front view) is reached */
+  frontAnchorId?: string;
+  /** Fraction (0–1) of each frame step spent blending into the next frame. 0 = always one crisp
+      frame (blending two angles reads as blur while scrolling, so keep it 0 with dense frames) */
+  crossfadeRatio?: number;
+  /** Fraction (0–0.5) of the pinned scroll that holds the last frame before the track releases */
+  hold?: number;
+}
+
+const {
+  trackHeight = '185vh',
+  width = 1000,
+  smallWidth = 640,
+  alt = 'Bicicleta Casa Maturo verde oliva en vista giratoria',
+  viewportClass = 'relative w-full max-w-[min(88vw,560px)]',
+  frontAnchorId,
+  crossfadeRatio = 0,
+  hold = 0.1,
+} = Astro.props;
+
+// Automatically discovers and naturally sorts all frames in src/assets/scroll/
+const modules = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/scroll/*.{png,webp,avif,jpg,jpeg}',
+  { eager: true }
+);
+
+const sortedEntries = Object.entries(modules).sort(([a], [b]) =>
+  a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+);
+
+// Scroll progress (0–1) of the pinned range at which the last frame (front view) is reached
+const frontStart = sortedEntries.length > 1 ? 1 - Math.max(0, Math.min(0.5, hold)) : 0;
+
+// In dev, /_image URLs don't change when a source file is replaced, and they're served with a
+// one-year cache, so browsers keep showing old frames. Append a version from the file's mtime+size.
+// (Production builds already get content-hashed filenames.)
+const devVersion = (path: string) => {
+  if (!import.meta.env.DEV) return '';
+  try {
+    const file = join(process.cwd(), 'src/assets/scroll', path.split('/').pop() ?? '');
+    const { mtimeMs, size } = statSync(file);
+    return `${Math.round(mtimeMs).toString(36)}${size.toString(36)}`;
+  } catch {
+    return '';
+  }
+};
+
+// AVIF keeps 60 large frames light; each frame comes in a large and a small size.
+// The dev server re-encodes /_image on every request (~0.5 s per AVIF frame), so in dev the
+// source files are served as-is and only production builds get the optimized AVIFs.
+const encode = async (src: ImageMetadata, size: number, path: string) => {
+  if (import.meta.env.DEV) {
+    const v = devVersion(path);
+    return v ? `${src.src}${src.src.includes('?') ? '&' : '?'}v=${v}` : src.src;
+  }
+  const optimized = await getImage({ src, width: size, height: size, format: 'avif', quality: 62 });
+  return optimized.src;
+};
+
+const frames = await Promise.all(
+  sortedEntries.map(async ([path, mod]) => ({
+    lg: await encode(mod.default, width, path),
+    sm: await encode(mod.default, smallWidth, path),
+  }))
+);
+
+const first = frames[0];
+---
+
+<section
+  class="bike-scroll-track relative w-full bg-cream"
+  style={`height: ${trackHeight};`}
+  data-bike-scroll-track
+  data-frames={JSON.stringify({ lg: frames.map((f) => f.lg), sm: frames.map((f) => f.sm) })}
+  data-small-width={smallWidth}
+  data-front-start={frontStart}
+  data-crossfade={Math.max(0, Math.min(1, crossfadeRatio))}
+  data-bike-front="false"
+  aria-label={alt}
+>
+  {
+    frontAnchorId && (
+      <span
+        id={frontAnchorId}
+        class="pointer-events-none absolute left-0 h-px w-px"
+        style={`top: calc((${trackHeight} - 100vh) * ${frontStart} + 2vh);`}
+        aria-hidden="true"
+      />
+    )
+  }
+
+  <div class="bike-scroll-stage sticky top-0 flex h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-4">
+    <div class:list={['bike-scroll-viewport grid aspect-square place-items-center', viewportClass]}>
+      {
+        first && (
+          <img
+            src={first.lg}
+            srcset={`${first.sm} ${smallWidth}w, ${first.lg} ${width}w`}
+            sizes="(min-width: 768px) 61vw, 100vw"
+            width={width}
+            height={width}
+            alt={alt}
+            fetchpriority="high"
+            loading="eager"
+            decoding="sync"
+            draggable="false"
+            class="col-start-1 row-start-1 h-full w-full select-none object-contain"
+            data-bike-poster
+          />
+        )
+      }
+      <!-- One canvas instead of one compositor layer per frame: frames are pre-decoded and drawn on scroll -->
+      <canvas
+        class="invisible col-start-1 row-start-1 h-full w-full"
+        aria-hidden="true"
+        data-bike-canvas
+      ></canvas>
+    </div>
+
+    <slot />
+  </div>
+</section>
+<script>
+  type Drawable = ImageBitmap | HTMLImageElement;
+
+
+  async function decode(src: string): Promise<Drawable> {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    await img.decode();
+    // An ImageBitmap stays decoded in memory, so drawing it never waits on the decoder
+    if ('createImageBitmap' in window) {
+      try {
+        return await createImageBitmap(img);
+      } catch {
+        /* fall back to the decoded <img> */
+      }
+    }
+    return img;
+  }
+
+  function setup(track: HTMLElement) {
+    const canvas = track.querySelector<HTMLCanvasElement>('[data-bike-canvas]');
+    const poster = track.querySelector<HTMLImageElement>('[data-bike-poster]');
+    const ctx = canvas?.getContext('2d');
+    const sets: { lg: string[]; sm: string[] } = JSON.parse(track.dataset.frames ?? '{"lg":[],"sm":[]}');
+    if (!canvas || !ctx || sets.lg.length <= 1) return;
+
+    // Pick the frame size once, from how many device pixels the canvas needs
+    const needed = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
+    const sources = needed > (Number(track.dataset.smallWidth) || 640) * 1.1 ? sets.lg : sets.sm;
+
+    const frontStart = Number(track.dataset.frontStart) || 1;
+    const crossfade = Number(track.dataset.crossfade) || 0;
+    const last = sources.length - 1;
+    const frames: (Drawable | null)[] = sources.map(() => null);
+
+    let rafId = 0;
+    let drawnKey = '';
+    let shown = false;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = Math.round(canvas.clientWidth * dpr);
+      if (size > 0 && canvas.width !== size) {
+        canvas.width = canvas.height = size;
+        drawnKey = '';
+      }
+    };
+
+    // Closest decoded frame to i, so scrolling before everything has loaded still shows a bike
+    const nearestReady = (i: number) => {
+      for (let d = 0; d <= last; d++) {
+        if (frames[i - d]) return i - d;
+        if (frames[i + d]) return i + d;
+      }
+      return -1;
+    };
+
+    // Frame position (0…last, fractional) for the current scroll
+    const currentPosition = () => {
+      const rect = track.getBoundingClientRect();
+      const scrollable = rect.height - window.innerHeight;
+      const progress = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
+      return Math.min(1, progress / frontStart) * last;
+    };
+
+    const draw = () => {
+      rafId = 0;
+      const position = currentPosition();
+
+      track.dataset.bikeFront = String(position >= last);
+
+      let base: number;
+      let next: number;
+      let mix = 0;
+      if (crossfade > 0) {
+        // Blend only in the middle `crossfade` part of each step
+        base = Math.floor(position);
+        next = Math.min(last, base + 1);
+        const t = position - base;
+        mix = Math.min(1, Math.max(0, (t - (1 - crossfade) / 2) / crossfade));
+      } else {
+        base = next = Math.round(position);
+      }
+      const target = base;
+      base = nearestReady(base);
+      if (!shown) {
+        // Page reloaded mid-scroll: don't flash the side-view poster or a far-off angle;
+        // wait (briefly, it's loaded first) for the frame that matches the scroll position
+        if (target > 1) poster?.classList.add('invisible');
+        if (base < 0 || Math.abs(base - target) > 2) return;
+      }
+      if (base < 0) return;
+      if (!frames[next] || next === base) mix = 0;
+
+      const key = `${canvas.width}:${base}:${next}:${mix.toFixed(3)}`;
+      if (key === drawnKey) return;
+      drawnKey = key;
+
+      ctx.imageSmoothingQuality = 'high';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(frames[base]!, 0, 0, canvas.width, canvas.height);
+      if (mix > 0) {
+        ctx.globalAlpha = mix;
+        ctx.drawImage(frames[next]!, 0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 1;
+      }
+
+      if (!shown) {
+        shown = true;
+        canvas.classList.remove('invisible');
+        poster?.classList.add('invisible');
+      }
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(draw);
+    };
+
+    // Load the frame for the current scroll position first, then outward from wherever the user
+    // is, a few at a time (so a reload mid-scroll, or a late scroll restore, shows the right angle)
+    const state: (0 | 1 | 2)[] = sources.map(() => 0); // 0 pending, 1 loading, 2 done
+    const nextToLoad = () => {
+      const at = Math.round(currentPosition());
+      for (let d = 0; d <= last; d++) {
+        if (state[at - d] === 0) return at - d;
+        if (state[at + d] === 0) return at + d;
+      }
+      return -1;
+    };
+    const worker = async () => {
+      for (let i = nextToLoad(); i >= 0; i = nextToLoad()) {
+        state[i] = 1;
+        try {
+          frames[i] = await decode(sources[i]);
+          schedule();
+        } catch {
+          /* a missing frame falls back to its nearest neighbour */
+        }
+        state[i] = 2;
+      }
+    };
+    for (let w = 0; w < 4; w++) worker();
+
+    let listening = false;
+    new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        if (visible && !listening) {
+          listening = true;
+          window.addEventListener('scroll', schedule, { passive: true });
+          schedule();
+        } else if (!visible && listening) {
+          listening = false;
+          window.removeEventListener('scroll', schedule);
+        }
+      },
+      { rootMargin: '150px 0px' }
+    ).observe(track);
+
+    new ResizeObserver(() => {
+      resize();
+      schedule();
+    }).observe(canvas);
+    resize();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-bike-scroll-track]').forEach(setup);
+</script>

@@ -1,0 +1,76 @@
+---
+import type { ImageMetadata } from 'astro';
+type Categoria = 'gravel' | 'urbana' | 'mtb';
+
+interface Props {
+  categoria: Categoria;
+  class?: string;
+}
+
+const { categoria, class: className } = Astro.props;
+
+// Figma "Generated illustration" layers, one SVG per part, placed exactly as in the design.
+// `at` is the part's inset in its frame and `bleed` the SVG's inset inside the part (both CSS inset).
+type Part = { name: string; at: string; bleed: string };
+
+const art: Record<Categoria, { frame?: string; parts: Part[] }> = {
+  gravel: {
+    // this illustration is larger than its 380 × 230 box (448.4 × 253.4, offset -34.2 / -11.7)
+    frame: 'left: -9%; top: -5.096%; width: 118%; height: 110.19%;',
+    parts: [
+      { name: 'rear-wheel', at: '44.42% 60.98% 9.42% 12.93%', bleed: '-1.04%' },
+      { name: 'front-wheel', at: '44.42% 10.98% 10.38% 62.93%', bleed: '-1.06% -1.04% -3.19% -1.04%' },
+      { name: 'far-crank', at: '59.62% 52.39% 32.5% 40.22%', bleed: '-1.22% -6.62% -10.98% -0.74%' },
+      { name: 'frame', at: '35% 23.15% 30.38% 25.11%', bleed: '-0.33% 0 -0.33% -0.11%' },
+      { name: 'saddle', at: '28.98% 54.02% 60.58% 36.63%', bleed: '-0.92% -0.58% -4.43% -0.58%' },
+      { name: 'drivetrain', at: '59.94% 44.24% 19.23% 23.15%', bleed: '-1.85% -0.17% -1.36% -0.33%' },
+      { name: 'cockpit', at: '29.23% 23.41% 34.23% 66.3%', bleed: '-0.26% -0.53% -0.26% -0.7%' },
+    ],
+  },
+  urbana: {
+    parts: [
+      { name: 'rear-wheel', at: '40.22% 63.03% 7.17% 5.13%', bleed: '-2.89%' },
+      { name: 'front-wheel', at: '40.22% 5.13% 7.17% 63.03%', bleed: '-2.89%' },
+      { name: 'fenders', at: '37.39% 3.42% 29.44% 2.89%', bleed: '-2.36% -0.51% 0 0' },
+      { name: 'rear-rack', at: '33.48% 60.79% 33.91% 7.63%', bleed: '-1.33% -0.83% -1.33% -0.42%' },
+      { name: 'drivetrain-rear', at: '55.65% 50.84% 24.78% 17.89%', bleed: '-1.11% -1.18% -3.11% -0.98%' },
+      { name: 'frame', at: '33.48% 20.18% 32.04% 20.18%', bleed: '-4.41% -0.26% -4.27% -0.26%' },
+      { name: 'saddle', at: '21.94% 55.67% 66.09% 32.13%', bleed: '-2.18% -1.3% -3.79% -1.3%' },
+      { name: 'drivetrain', at: '60% 46.58% 20.87% 40.53%', bleed: '-1.14% -1.22% -1.36% -1.02%' },
+      { name: 'cockpit', at: '16.26% 29.29% 44.65% 28.68%', bleed: '-1.83% -0.34% -0.61% -0.34%' },
+    ],
+  },
+  mtb: {
+    parts: [
+      { name: 'rear-wheel', at: '34.57% 63.82% 12.83% 4.34%', bleed: '-1.24%' },
+      { name: 'front-wheel', at: '34.57% 4.34% 12.83% 63.82%', bleed: '-1.24%' },
+      { name: 'far-crank', at: '53.91% 55.53% 35.22% 37.11%', bleed: '-2% -8.93% -10% -2.18%' },
+      { name: 'frame', at: '23.91% 29.47% 31.3% 20.26%', bleed: '-0.44% -0.27% -0.49% -1.31%' },
+      { name: 'saddle', at: '15.58% 57.82% 70% 29.84%', bleed: '-1.51% -1.07% -2.74% -1.07%' },
+      { name: 'fork', at: '33.91% 19.47% 36.96% 66.32%', bleed: '-1.33% -1.2% -2.24% -0.99%' },
+      { name: 'cockpit', at: '13.91% 24.21% 42.61% 23.68%', bleed: '-2.02% -1.26% -0.38% -0.16%' },
+      { name: 'drivetrain', at: '55.22% 47.63% 21.74% 16.84%', bleed: '-1.7% -0.37% -1.06% -0.56%' },
+    ],
+  },
+};
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/catalogo/*/*.svg', { eager: true });
+const src = (name: string) => files[`../assets/catalogo/${categoria}/${name}.svg`]?.default.src;
+
+const { frame, parts } = art[categoria];
+---
+
+<!-- 380 × 230 box, like the Figma frame -->
+<div class:list={['relative aspect-[380/230]', className]} aria-hidden="true">
+  <div class="absolute" style={frame ?? 'inset: 0;'}>
+    {
+      parts.map((part) => (
+        <div class="absolute" style={`inset: ${part.at};`}>
+          <div class="absolute" style={`inset: ${part.bleed};`}>
+            <img src={src(part.name)} alt="" class="block size-full max-w-none" />
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</div>

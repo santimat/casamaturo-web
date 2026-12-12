@@ -1,0 +1,72 @@
+---
+import BikeArt from '@/components/BikeArt.astro';
+import arrow from '@/assets/icons/arrow.svg';
+
+// Client-side templates for the catalog: the card is filled in from the API (see Catalogo.astro).
+// Falls back to the Figma illustration when a bike has no photos.
+---
+
+<template data-card-template>
+  <article
+    class="flex flex-col gap-3.5 rounded-2xl border border-charcoal bg-cream px-2.5 pt-2.5 pb-3 shadow-[0_4px_12px_0_#4c454124] md:gap-5 md:p-3"
+    data-bike-card
+  >
+    <div class="relative grid h-[222px] place-items-center overflow-hidden rounded-lg bg-olive md:h-[280px]" data-slot="media">
+      <span
+        class="absolute top-2.5 left-2.5 z-10 rounded-full border border-charcoal bg-cream px-2.5 py-1 font-heading text-xs leading-none font-bold tracking-tight text-charcoal tabular-nums"
+        data-slot="number"
+        hidden
+      ></span>
+    </div>
+
+    <div class="flex flex-col gap-2 text-charcoal md:gap-2.5">
+      <p class="text-[11px] leading-normal" data-slot="label"></p>
+      <h3 class="text-[28px] leading-[1.1] font-bold"><a class="hover:underline" data-slot="name"></a></h3>
+      <p class="text-[13px] leading-normal">
+        <span data-slot="specs"></span>
+        <span class="block" data-slot="size"></span>
+      </p>
+      <div class="flex items-center justify-between">
+        <p class="font-heading text-[22px] leading-[1.1] font-bold" data-slot="price"></p>
+        <a class="p-2" data-slot="view">
+          <img src={arrow.src} alt="" class="block size-6" />
+        </a>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          class="flex h-11 min-w-0 flex-1 items-center justify-center rounded-3xl border border-charcoal px-3 text-sm leading-5 whitespace-nowrap text-charcoal transition-colors hover:bg-charcoal/10"
+          data-slot="ask"
+        >
+          Consultar
+        </button>
+        <a
+          class="flex h-11 min-w-0 flex-1 items-center justify-center rounded-3xl bg-charcoal px-3 text-sm leading-5 font-semibold whitespace-pre text-cream transition-opacity hover:opacity-90"
+          data-slot="detail"
+        >
+          {'Ver ficha  →'}
+        </a>
+      </div>
+    </div>
+  </article>
+</template>
+
+<!-- Loading placeholder, same footprint as a card -->
+<template data-skeleton-template>
+  <div class="flex animate-pulse flex-col gap-3.5 rounded-2xl border border-charcoal/30 px-2.5 pt-2.5 pb-3 md:gap-5 md:p-3" aria-hidden="true">
+    <div class="h-[222px] rounded-lg bg-charcoal/10 md:h-[280px]"></div>
+    <div class="flex flex-col gap-2.5">
+      <div class="h-3 w-16 rounded bg-charcoal/10"></div>
+      <div class="h-7 w-48 rounded bg-charcoal/10"></div>
+      <div class="h-9 w-64 rounded bg-charcoal/10"></div>
+      <div class="h-6 w-28 rounded bg-charcoal/10"></div>
+      <div class="flex gap-2.5">
+        <div class="h-11 flex-1 rounded-3xl bg-charcoal/10"></div>
+        <div class="h-11 flex-1 rounded-3xl bg-charcoal/10"></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template data-art="mtb"><BikeArt categoria="mtb" class="h-[87.8%] max-w-none md:h-[82.1%]" /></template>
+<template data-art="urbana"><BikeArt categoria="urbana" class="h-[87.8%] max-w-none md:h-[82.1%]" /></template>

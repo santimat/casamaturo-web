@@ -1,0 +1,32 @@
+---
+import '@/styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const maxWidth = '1600px';
+
+const {
+  title,
+  description = 'Casa Maturo: bicicletas para cada forma de moverte. Gravel, urbanas y MTB.',
+} = Astro.props;
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body class="bg-cream text-charcoal antialiased" style={`--site-max: ${maxWidth};`}>
+    <div class="mx-auto w-full max-w-[var(--site-max)]">
+      <slot />
+    </div>
+  </body>
+</html>
