@@ -12,6 +12,13 @@ const {
   title,
   description = 'Casa Maturo: bicicletas para cada forma de moverte. Gravel, urbanas y MTB.',
 } = Astro.props;
+
+let apiOrigin: string | null = null;
+try {
+  if (import.meta.env.PUBLIC_API_URL) apiOrigin = new URL(import.meta.env.PUBLIC_API_URL).origin;
+} catch {
+  apiOrigin = null;
+}
 ---
 
 <html lang="es">
@@ -19,6 +26,7 @@ const {
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.svg" />
+    {apiOrigin && <link rel="preconnect" href={apiOrigin} crossorigin />}
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <title>{title}</title>

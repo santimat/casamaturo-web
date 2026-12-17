@@ -195,6 +195,7 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
   import type { Bike, Category } from '@/schemas/bikes';
   import { describeApiError } from '@/lib/apiError';
   import { CATEGORY_LABELS, bikeHref, bikeImages, bikeName, bikeSpecRows, formatBikeNumber, formatPrice } from '@/lib/bikeFormat';
+  import { loadCachedBikeImage } from '@/lib/imageCache';
 
   const ART: Record<Category, string> = { mountain: 'mtb', urban: 'urbana', beach: 'urbana', foldable: 'urbana', kids: 'urbana' };
   const OTHERS = 4;
@@ -261,11 +262,11 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
     const showPhoto = (index: number) => {
       const url = images[index];
       const img = document.createElement('img');
-      img.src = url;
       img.alt = images.length > 1 ? `${name} — foto ${index + 1} de ${images.length}` : name;
+      if (index === 0) img.fetchPriority = 'high';
       img.decoding = 'async';
       img.className = 'absolute inset-0 size-full object-cover';
-      img.addEventListener('error', showIllustration, { once: true });
+      loadCachedBikeImage(img, url, showIllustration);
       media.removeAttribute('role');
       media.removeAttribute('aria-label');
       media.replaceChildren(img);
@@ -288,12 +289,12 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
             button.setAttribute('aria-label', `Ver foto ${index + 1} de ${images.length}`);
             button.setAttribute('aria-pressed', String(index === 0));
             const img = document.createElement('img');
-            img.src = url;
             img.alt = '';
             img.loading = 'lazy';
+            if (index > 0) img.fetchPriority = 'low';
             img.decoding = 'async';
             img.className = 'absolute inset-0 size-full object-cover';
-            img.addEventListener('error', () => button.remove(), { once: true });
+            loadCachedBikeImage(img, url, () => button.remove());
             button.append(img);
             button.addEventListener('click', () => showPhoto(index));
             return button;
@@ -338,12 +339,11 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
     const [cover] = bikeImages(bike);
     if (cover) {
       const img = document.createElement('img');
-      img.src = cover;
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
       img.className = 'absolute inset-0 size-full object-cover';
-      img.addEventListener('error', () => img.replaceWith(smallArt.content.cloneNode(true)), { once: true });
+      loadCachedBikeImage(img, cover, () => img.replaceWith(smallArt.content.cloneNode(true)));
       media.append(img);
     } else {
       media.append(smallArt.content.cloneNode(true));

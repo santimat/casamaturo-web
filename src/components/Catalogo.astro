@@ -85,8 +85,8 @@ const pill =
   <div class="px-6 pt-5 pb-11 md:px-16 md:pt-[55px] md:pb-14">
     <div class="grid gap-[30px] md:grid-cols-2 md:gap-6 lg:grid-cols-3" aria-busy="true" data-lista></div>
 
-    <div class="hidden flex-col items-start gap-4 py-10 text-[15px] leading-normal" data-estado role="status">
-      <p data-estado-texto></p>
+    <div class="hidden flex-col items-center gap-5 py-16 text-center md:py-20" data-estado role="status">
+      <p class="font-heading text-2xl leading-tight font-bold tracking-[-0.02em] md:text-3xl" data-estado-texto></p>
       <button type="button" class="hidden rounded-[28px] border border-charcoal px-[22px] py-3 text-base leading-6" data-reintentar>
         Reintentar
       </button>
@@ -112,6 +112,7 @@ const pill =
   import type { Bike, BikeFiltersInput, Category } from '@/schemas/bikes';
   import { describeApiError } from '@/lib/apiError';
   import { CATEGORY_LABELS, bikeHref, bikeImages, bikeName, bikeSpecs, formatBikeNumber, formatPrice, resultsLabel } from '@/lib/bikeFormat';
+  import { loadCachedBikeImage } from '@/lib/imageCache';
 
   const PAGE_SIZE = 12;
   // Illustration per style while the API has no photos
@@ -169,12 +170,11 @@ const pill =
       const [cover] = bikeImages(bike);
       if (cover) {
         const img = document.createElement('img');
-        img.src = cover;
         img.alt = name;
         img.loading = 'lazy';
         img.decoding = 'async';
         img.className = 'absolute inset-0 size-full object-cover';
-        img.addEventListener('error', () => img.replaceWith(art.content.cloneNode(true)), { once: true });
+        loadCachedBikeImage(img, cover, () => img.replaceWith(art.content.cloneNode(true)));
         media.append(img);
       } else {
         media.append(art.content.cloneNode(true));
