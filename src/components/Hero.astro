@@ -1,0 +1,151 @@
+---
+import { Image } from 'astro:assets';
+import BikeScrollSequence from '@/components/BikeScrollSequence.astro';
+import Logo from '@/components/Logo.astro';
+import flecha from '@/assets/icons/flecha-derecha.svg';
+---
+
+<!-- 01 · Inicio → 02 · Giro visual: the hero stays pinned while the bike turns to face you;
+     only once it's in front view does the page move on to the catalog. -->
+<BikeScrollSequence
+  trackHeight="185vh"
+  viewportClass="hero-bike"
+  frontAnchorId="giro"
+  alt="Bicicleta gravel Casa Maturo verde oliva que gira hasta quedar de frente"
+>
+  <div class="absolute inset-0 flex flex-col">
+    <!-- Navegación -->
+    <header class="flex h-16 shrink-0 items-center border-b border-charcoal px-6 md:h-24 md:px-16">
+      <Logo />
+    </header>
+
+    <!-- Hero -->
+    <div class="hero-body relative flex min-h-0 flex-1 flex-col items-start gap-3 px-6 pt-9 md:gap-[26px] md:px-16 md:pt-11">
+      <p class="text-[11px] leading-4 md:text-xs md:leading-normal">MENOS VUELTAS. MÁS CAMINO.</p>
+
+      <h1 class="hero-title font-heading leading-none font-bold tracking-[-0.05em]">
+        Tu próxima<br />gran vuelta.
+      </h1>
+
+      <p class="text-[15px] leading-[22px] md:text-[17px] md:leading-normal">
+        Una bici para cada forma de moverte.<br />
+        Elegí tu camino. Nosotros ponemos las ruedas.
+      </p>
+
+      <a
+        href="#catalogo"
+        class="mt-1 inline-flex items-center gap-6 rounded-[32px] md:mt-0 bg-gold px-6 py-4 text-base leading-normal transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
+      >
+        Ver bicicletas
+        <Image src={flecha} alt="" class="size-6" />
+      </a>
+
+      <!-- Notas de la bicicleta (mobile): right under the bike (positioned in the style block) -->
+      <div class="bike-notes absolute right-6 left-6 flex items-end justify-between md:hidden">
+        <p class="text-[10px] leading-[15px] whitespace-pre">{'01 / 03     EXPLORÁ SIN LÍMITES'}</p>
+        <div class="flex flex-col items-end gap-0.5 leading-normal whitespace-nowrap">
+          <p class="text-xs">GRAVEL</p>
+          <p class="text-[13px]">Fuera de la rutina.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie del hero -->
+    <div class="flex shrink-0 flex-col items-start gap-2 border-t border-charcoal px-6 pt-4 pb-[18px] md:h-[100px] md:flex-row md:items-center md:justify-between md:gap-4 md:px-16 md:py-0">
+      <p class="text-[11px] leading-[15px] md:text-xs md:leading-normal">DOS RUEDAS. INFINITAS POSIBILIDADES.</p>
+
+      <div class="grid justify-items-start md:ml-auto md:justify-items-end">
+        <a href="#giro" class="cta-intro col-start-1 row-start-1 inline-flex items-center gap-4 text-sm leading-normal">
+          Descubrí la colección
+          <Image src={flecha} alt="" class="size-6 rotate-90" />
+        </a>
+        <a href="#catalogo" class="cta-front col-start-1 row-start-1 inline-flex items-center gap-4 text-sm leading-normal">
+          Ahora sí, elegí tu próxima bici
+          <Image src={flecha} alt="" class="size-6 rotate-90" />
+        </a>
+      </div>
+    </div>
+  </div>
+</BikeScrollSequence>
+
+<style>
+  /* Bike placement from the Figma frame (1440 × 1000): ~61% wide, right of the headline,
+     sized by height too so it never runs into the bottom bar on short screens. */
+  /* Mobile (01 · Inicio · Mobile): text, bike and bike notes stack down to the footer. The bike
+     grows to fill the height: in the frame it stands from 26.8% to 81.3% (front view's nearest tire),
+     i.e. 0.545 of its size, and it's capped at 106vw (the side view spans 84% of the frame).
+     Once it hits that cap, the leftover height (--extra) is shared out between the gaps (above the
+     text, button→bike, bike→notes, notes→footer) so tall phones never show one big empty band. */
+  :global(.bike-scroll-stage) {
+    /* fixed height: text block ~376px + 24px gap above the bike, + 162px below it
+       (16px gap + 40px notes + 24px + 82px footer) */
+    --bike-base: 562px;
+    --bike-size: clamp(200px, (100svh - var(--bike-base)) * 1.835, 106vw);
+    --extra: max(0px, 100svh - var(--bike-base) - var(--bike-size) * 0.545);
+    --bike-top: calc(400px + var(--extra) * 0.6);
+  }
+
+  :global(.hero-bike) {
+    position: absolute;
+    width: var(--bike-size);
+    left: calc(50vw - var(--bike-size) / 2);
+    top: calc(var(--bike-top) - var(--bike-size) * 0.268);
+  }
+
+  @media (max-width: 767px) {
+    .hero-body {
+      padding-top: calc(36px + var(--extra) * 0.3);
+    }
+  }
+
+  /* relative to the hero, which starts below the 64px navigation */
+  .bike-notes {
+    top: calc(var(--bike-top) + var(--bike-size) * 0.545 + 16px + var(--extra) * 0.2 - 64px);
+  }
+
+  /* Short phones: drop the bike notes so the bike keeps a useful size */
+  @media (max-width: 767px) and (max-height: 720px) {
+    :global(.bike-scroll-stage) {
+      --bike-base: 506px;
+    }
+    .bike-notes {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    :global(.hero-bike) {
+      --stage-w: min(100vw, var(--site-max));
+      --bike-size: min(calc(var(--stage-w) * 0.608), 87.5svh);
+      left: calc(var(--stage-w) * 0.59 - var(--bike-size) / 2);
+      top: calc(59.7svh - var(--bike-size) * 0.518);
+    }
+  }
+
+  .hero-title {
+    font-size: min(54px, 13.85vw);
+  }
+
+  @media (min-width: 768px) {
+    .hero-title {
+      font-size: clamp(3rem, min(calc(min(100vw, var(--site-max)) * 0.0778), 11.2svh), 7rem);
+    }
+  }
+
+  /* Bottom-bar call to action switches once the bike faces front (02 · Giro visual);
+     BikeScrollSequence sets data-bike-front on its track. */
+  .cta-front {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  :global([data-bike-front='true']) .cta-intro {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  :global([data-bike-front='true']) .cta-front {
+    visibility: visible;
+    opacity: 1;
+  }
+</style>
