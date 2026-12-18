@@ -12,9 +12,9 @@ interface Props {
 const { id = 'catalogo' } = Astro.props;
 
 const field =
-  'w-full appearance-none rounded-lg border border-charcoal bg-transparent text-[15px] leading-normal text-charcoal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal disabled:opacity-50';
+  'w-full appearance-none rounded-lg border border-charcoal bg-cream text-[15px] leading-normal text-charcoal caret-charcoal transition-colors hover:bg-charcoal/5 focus:bg-charcoal/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal disabled:opacity-50 disabled:hover:bg-cream';
 const pill =
-  'min-h-11 shrink-0 rounded-3xl px-3.5 py-2.5 text-sm leading-normal transition-colors aria-pressed:bg-charcoal aria-pressed:text-cream md:min-h-0 md:px-5 md:py-2';
+  'min-h-11 shrink-0 rounded-3xl px-3.5 py-2.5 text-sm leading-normal transition-colors hover:bg-charcoal/10 aria-pressed:bg-charcoal aria-pressed:text-cream aria-pressed:hover:bg-charcoal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal md:min-h-0 md:px-5 md:py-2';
 ---
 
 <!-- 03 · Catálogo: bikes come from the API (GET /bikes, GET /bikes/filters) -->
@@ -44,20 +44,20 @@ const pill =
           maxlength="100"
           autocomplete="off"
           placeholder="Buscar por modelo o estilo…"
-          class:list={[field, 'min-h-[50px] py-3 pr-[18px] pl-[58px] placeholder:text-charcoal md:min-h-[54px]']}
+          class:list={[field, 'min-h-[50px] py-3 pr-[18px] pl-[58px] placeholder:text-charcoal/65 md:min-h-[54px]']}
         />
       </label>
       <div class="flex gap-2 md:contents">
         <label class="relative block min-w-0 flex-1 md:w-[150px] md:flex-none">
           <span class="sr-only">Talle</span>
-          <select name="frameSize" class:list={[field, 'min-h-12 py-[11px] pr-12 pl-3.5 md:min-h-[54px] md:pl-[18px]']} disabled>
+          <select name="frameSize" class:list={[field, 'themed-select min-h-12 py-[11px] pr-12 pl-3.5 md:min-h-[54px] md:pl-[18px]']} disabled>
             <option value="">Talle</option>
           </select>
           <img src={chevron.src} alt="" class="pointer-events-none absolute top-1/2 right-3.5 size-6 -translate-y-1/2 md:right-[18px]" />
         </label>
         <label class="relative block w-[202px] shrink-0 md:w-[226px]">
           <span class="sr-only">Ordenar por precio</span>
-          <select name="sort" class:list={[field, 'min-h-12 py-[11px] pr-12 pl-3.5 md:min-h-[54px] md:pl-[18px]']}>
+          <select name="sort" class:list={[field, 'themed-select min-h-12 py-[11px] pr-12 pl-3.5 md:min-h-[54px] md:pl-[18px]']}>
             <option value="">Precio</option>
             <option value="price_asc">Menor a mayor</option>
             <option value="price_desc">Mayor a menor</option>
@@ -82,18 +82,18 @@ const pill =
   </form>
 
   <!-- Bicicletas -->
-  <div class="px-6 pt-5 pb-11 md:px-16 md:pt-[55px] md:pb-14">
+  <div class="flex min-h-[530px] flex-col px-6 pt-5 pb-11 md:min-h-[650px] md:px-16 md:pt-[55px] md:pb-14">
     <div class="grid gap-[30px] md:grid-cols-2 md:gap-6 lg:grid-cols-3" aria-busy="true" data-lista></div>
 
-    <div class="hidden flex-col items-center gap-5 py-16 text-center md:py-20" data-estado role="status">
+    <div class="hidden flex-1 flex-col items-center justify-center gap-5 py-10 text-center" data-estado role="status">
       <p class="font-heading text-2xl leading-tight font-bold tracking-[-0.02em] md:text-3xl" data-estado-texto></p>
-      <button type="button" class="hidden rounded-[28px] border border-charcoal px-[22px] py-3 text-base leading-6" data-reintentar>
+      <button type="button" class="hidden rounded-[28px] border border-charcoal px-[22px] py-3 text-base leading-6 transition-colors hover:bg-charcoal hover:text-cream" data-reintentar>
         Reintentar
       </button>
     </div>
 
     <div class="mt-10 hidden justify-center" data-mas-wrap>
-      <button type="button" class="rounded-[28px] border border-charcoal px-[22px] py-3 text-base leading-6 disabled:opacity-50" data-mas>
+      <button type="button" class="rounded-[28px] border border-charcoal px-[22px] py-3 text-base leading-6 transition-colors hover:bg-charcoal hover:text-cream disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-charcoal" data-mas>
         Ver más bicicletas
       </button>
     </div>

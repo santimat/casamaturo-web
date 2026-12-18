@@ -8,7 +8,7 @@ import arrow from '@/assets/icons/arrow.svg';
 
 <template data-card-template>
   <article
-    class="flex flex-col gap-3.5 rounded-2xl border border-charcoal bg-cream px-2.5 pt-2.5 pb-3 shadow-[0_4px_12px_0_#4c454124] md:gap-5 md:p-3"
+    class="flex flex-col gap-3.5 rounded-2xl border border-charcoal bg-cream px-2.5 pt-2.5 pb-3 shadow-[0_4px_12px_0_#4c454124] transition-shadow hover:shadow-[0_8px_20px_0_#4c454136] md:gap-5 md:p-3"
     data-bike-card
   >
     <div class="relative grid h-[222px] place-items-center overflow-hidden rounded-lg bg-olive md:h-[280px]" data-slot="media">
@@ -28,8 +28,8 @@ import arrow from '@/assets/icons/arrow.svg';
       </p>
       <div class="flex items-center justify-between">
         <p class="font-heading text-[22px] leading-[1.1] font-bold" data-slot="price"></p>
-        <a class="p-2" data-slot="view">
-          <img src={arrow.src} alt="" class="block size-6" />
+        <a class="group rounded-full p-2 transition-colors hover:bg-charcoal/10" data-slot="view">
+          <img src={arrow.src} alt="" class="block size-6 transition-transform group-hover:translate-x-0.5" />
         </a>
       </div>
       <div class="flex items-center gap-2.5">

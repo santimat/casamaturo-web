@@ -34,10 +34,10 @@ import flecha from '@/assets/icons/flecha-derecha.svg';
 
       <a
         href="#catalogo"
-        class="mt-1 inline-flex items-center gap-6 rounded-[32px] md:mt-0 bg-gold px-6 py-4 text-base leading-normal transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
+        class="group mt-1 inline-flex items-center gap-6 rounded-[32px] bg-gold px-6 py-4 text-base leading-normal transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal md:mt-0"
       >
         Ver bicicletas
-        <Image src={flecha} alt="" class="size-6" />
+        <Image src={flecha} alt="" class="size-6 transition-transform group-hover:translate-x-1" />
       </a>
 
       <!-- Notas de la bicicleta (mobile): right under the bike (positioned in the style block) -->
@@ -55,13 +55,13 @@ import flecha from '@/assets/icons/flecha-derecha.svg';
       <p class="text-[11px] leading-[15px] md:text-xs md:leading-normal">DOS RUEDAS. INFINITAS POSIBILIDADES.</p>
 
       <div class="grid justify-items-start md:ml-auto md:justify-items-end">
-        <a href="#giro" class="cta-intro col-start-1 row-start-1 inline-flex items-center gap-4 text-sm leading-normal">
+        <a href="#giro" class="cta-intro group col-start-1 row-start-1 inline-flex items-center gap-4 text-sm leading-normal transition-opacity hover:opacity-75">
           Descubrí la colección
-          <Image src={flecha} alt="" class="size-6 rotate-90" />
+          <Image src={flecha} alt="" class="size-6 rotate-90 transition-transform group-hover:translate-y-0.5" />
         </a>
-        <a href="#catalogo" class="cta-front col-start-1 row-start-1 inline-flex items-center gap-4 text-sm leading-normal">
+        <a href="#catalogo" class="cta-front group col-start-1 row-start-1 inline-flex items-center gap-4 text-sm leading-normal transition-opacity hover:opacity-75">
           Ahora sí, elegí tu próxima bici
-          <Image src={flecha} alt="" class="size-6 rotate-90" />
+          <Image src={flecha} alt="" class="size-6 rotate-90 transition-transform group-hover:translate-y-0.5" />
         </a>
       </div>
     </div>
