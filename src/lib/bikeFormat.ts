@@ -58,4 +58,4 @@ export function bikeSpecRows(bike: Bike): [label: string, value: string][] {
 }
 
 export const resultsLabel = (total: number) =>
-  total === 1 ? '1 bicicleta seleccionada' : `${total} bicicletas seleccionadas`;
+  total === 1 ? '1 modelo disponible' : `${total} modelos disponibles`;

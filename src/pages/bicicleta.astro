@@ -6,12 +6,12 @@ import BikeArt from '@/components/BikeArt.astro';
 
 // 04 · Detalle de bicicleta. The site is static and the API has no detail endpoint, so the bike is
 // found on the client by the slug in the URL: /bicicleta?slug=beone-xb-200-29
-const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hover:opacity-90';
+const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 ---
 
 <Base title="Bicicleta — Casa Maturo">
   <!-- Navegación -->
-  <header class="flex min-h-16 items-center border-b border-charcoal px-6 py-3 md:h-24 md:px-16 md:py-0">
+  <header class="flex min-h-16 items-center border-b border-hairline px-6 py-3 md:h-24 md:px-16 md:py-0">
     <Logo />
   </header>
 
@@ -31,18 +31,18 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
 
     <!-- Loading -->
     <div class="grid animate-pulse grid-cols-1 gap-8 px-6 pb-8 md:px-16 lg:grid-cols-2 lg:items-start lg:gap-12 lg:pt-2 lg:pb-16 xl:gap-16" aria-hidden="true" data-skeleton>
-      <div class="aspect-[4/3] rounded-xl bg-charcoal/10 md:rounded-lg"></div>
+      <div class="aspect-[4/3] rounded-[4px] bg-studio"></div>
       <div class="flex flex-col gap-5">
-        <div class="h-4 w-48 rounded bg-charcoal/10"></div>
-        <div class="h-12 w-3/4 rounded bg-charcoal/10 md:h-14"></div>
-        <div class="h-12 rounded bg-charcoal/10"></div>
-        <div class="h-9 w-40 rounded bg-charcoal/10"></div>
-        <div class="h-12 rounded-[28px] bg-charcoal/10 md:h-14"></div>
-        <div class="mt-4 flex flex-col gap-3 border-t border-charcoal/20 pt-7">
-          <div class="h-9 w-56 rounded bg-charcoal/10"></div>
-          <div class="h-10 rounded bg-charcoal/10"></div>
-          <div class="h-10 rounded bg-charcoal/10"></div>
-          <div class="h-10 rounded bg-charcoal/10"></div>
+        <div class="h-4 w-48 rounded bg-ink/10"></div>
+        <div class="h-12 w-3/4 rounded bg-ink/10 md:h-14"></div>
+        <div class="h-12 rounded bg-ink/10"></div>
+        <div class="h-9 w-40 rounded bg-ink/10"></div>
+        <div class="h-12 rounded-[4px] bg-ink/10 md:h-14"></div>
+        <div class="mt-4 flex flex-col gap-3 border-t border-hairline pt-7">
+          <div class="h-9 w-56 rounded bg-ink/10"></div>
+          <div class="h-10 rounded bg-ink/10"></div>
+          <div class="h-10 rounded bg-ink/10"></div>
+          <div class="h-10 rounded bg-ink/10"></div>
         </div>
       </div>
     </div>
@@ -50,19 +50,19 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
     <!-- Not found / error -->
     <div class="hidden flex-col items-start gap-4 px-6 pt-6 pb-16 md:px-16 md:pt-10 md:pb-24" role="status" data-estado>
       <h1 class="text-[30px] leading-[33px] font-bold md:text-4xl md:leading-[1.1]" data-estado-titulo></h1>
-      <p class="text-base leading-6" data-estado-texto></p>
+      <p class="text-base leading-6 text-muted" data-estado-texto></p>
       <div class="flex flex-wrap gap-3">
         <button type="button" class:list={[consultar, 'hidden px-[22px] py-3 text-base leading-6']} data-reintentar>Reintentar</button>
-        <a href="/#catalogo" class="rounded-[28px] border border-charcoal px-[22px] py-3 text-base leading-6 transition-colors hover:bg-charcoal hover:text-cream">Ver catálogo</a>
+        <a href="/#catalogo" class="rounded-[4px] border border-control px-[22px] py-3 text-base leading-6 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-stone">Ver catálogo</a>
       </div>
     </div>
 
     <div hidden data-contenido>
-      <!-- Presentación y ficha técnica en dos columnas -->
-      <section class="grid grid-cols-1 gap-8 px-6 pb-10 md:px-16 lg:grid-cols-2 lg:items-start lg:gap-12 lg:pt-2 lg:pb-16 xl:gap-16" aria-labelledby="bici-nombre">
+      <!-- Presentación del producto en dos columnas -->
+      <section class="grid grid-cols-1 gap-8 px-6 pb-8 md:px-16 lg:grid-cols-[minmax(0,752px)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:pt-2 lg:pb-16" aria-labelledby="bici-nombre">
         <!-- Columna izquierda: imagen y galería -->
-        <figure class="flex flex-col gap-2 md:gap-3 lg:sticky lg:top-8">
-          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-olive md:rounded-lg" data-f="media"></div>
+        <figure class="flex flex-col gap-2 md:gap-3.5">
+          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[4px] bg-studio" data-f="media"></div>
           <div class="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="group" aria-label="Fotos de la bicicleta" data-f="thumbs" hidden></div>
           <figcaption class="flex items-center justify-between gap-4 text-xs leading-[18px] md:items-start md:text-[13px] md:leading-6">
             <span><span data-f="name"></span> · <span data-f="media-caption">Vista lateral</span></span>
@@ -70,54 +70,53 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
           </figcaption>
         </figure>
 
-        <!-- Columna derecha: título, descripción, consulta y ficha técnica -->
-        <div class="flex flex-col gap-8 md:gap-10">
-          <div class="flex flex-col gap-4 md:gap-5">
-            <div class="flex flex-col gap-2 md:gap-3">
-              <div class="flex flex-wrap items-center gap-2.5">
-                <p class="text-[11px] leading-[17px] md:text-xs md:leading-6"><span data-f="label"></span> · LA COLECCIÓN / 2026</p>
-                <span
-                  class="rounded-full border border-charcoal px-2.5 py-0.5 font-heading text-xs leading-tight font-bold tracking-tight tabular-nums"
-                  data-f="number"
-                  hidden
-                ></span>
-              </div>
-              <h1 id="bici-nombre" class="text-[38px] leading-[42px] font-bold tracking-[-0.04em] md:text-[52px] md:leading-[1.1]" data-f="name"></h1>
-              <p class="text-base leading-6" data-f="description"></p>
+        <!-- Columna derecha: título, descripción y consulta -->
+        <div class="flex flex-col gap-4 md:gap-6">
+          <div class="flex flex-col gap-2 md:gap-4">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <p class="text-[11px] leading-[17px] md:text-xs md:leading-6"><span data-f="label"></span> · LA COLECCIÓN / 2026</p>
+              <span
+                class="rounded-[4px] border border-hairline bg-ivory px-2.5 py-0.5 font-heading text-xs leading-tight font-bold tracking-tight tabular-nums"
+                data-f="number"
+                hidden
+              ></span>
             </div>
-            <p class="font-heading text-[30px] leading-[34px] font-bold md:text-4xl md:leading-[1.1]" data-f="price"></p>
-            <div class="flex flex-col gap-2 md:gap-3" data-f="sizes">
-              <p class="text-sm leading-6">Talles</p>
-              <ul class="flex flex-wrap gap-2 md:gap-2.5" data-f="size-list"></ul>
-            </div>
-            <div class="flex flex-col gap-2 md:gap-3">
-              <button type="button" class:list={[consultar, 'h-12 w-full px-3 text-base leading-6 md:h-14 md:px-[22px]']} data-f="ask">Consultar</button>
-              <p class="text-sm leading-5 md:leading-6">Consultanos por disponibilidad y opciones de pago.</p>
-            </div>
+            <h1 id="bici-nombre" class="text-[42px] leading-[46px] font-bold tracking-[-0.04em] md:text-[60px] md:leading-[1.1]" data-f="name"></h1>
+            <p class="text-base leading-6" data-f="description"></p>
           </div>
-
-          <div class="flex flex-col gap-5 border-t border-charcoal pt-7 md:gap-6" aria-labelledby="ficha-titulo">
-            <div class="flex flex-col gap-2 md:gap-3">
-              <h2 id="ficha-titulo" class="text-[28px] leading-[31px] font-bold md:text-3xl md:leading-[1.1]">Cada detalle<br />hace al camino.</h2>
-              <p class="text-base leading-6">Conocé las características de <span data-f="name"></span> antes de tu próxima salida.</p>
-            </div>
-            <dl class="flex flex-col text-base leading-6" data-f="specs"></dl>
+          <p class="font-heading text-[30px] leading-[34px] font-bold md:text-4xl md:leading-[1.1]" data-f="price"></p>
+          <div class="flex flex-col gap-2 md:gap-3" data-f="sizes">
+            <p class="text-sm leading-6">Talles</p>
+            <ul class="flex flex-wrap gap-2 md:gap-2.5" data-f="size-list"></ul>
+          </div>
+          <div class="flex flex-col gap-2 md:gap-3">
+            <button type="button" class:list={[consultar, 'h-12 w-full px-3 text-base leading-6 md:h-14 md:px-[22px]']} data-f="ask">Consultar</button>
+            <p class="text-sm leading-5 md:leading-6">Consultanos por disponibilidad y opciones de pago.</p>
           </div>
         </div>
       </section>
 
+      <!-- Ficha técnica -->
+      <section class="flex flex-col gap-[22px] border-t border-hairline px-6 pt-7 pb-[30px] md:px-16 md:py-12 lg:flex-row lg:items-start lg:gap-16" aria-labelledby="ficha-titulo">
+        <div class="flex flex-col gap-2.5 lg:w-[360px] lg:shrink-0 lg:gap-4">
+          <h2 id="ficha-titulo" class="text-[30px] leading-[33px] font-bold md:text-4xl md:leading-[1.1]">Cada detalle<br />hace al camino.</h2>
+          <p class="text-base leading-6">Conocé las características de <span data-f="name"></span> antes de tu próxima salida.</p>
+        </div>
+        <dl class="flex min-w-0 flex-1 flex-col text-base leading-6" data-f="specs"></dl>
+      </section>
+
       <!-- Otras bicicletas -->
-      <section hidden class="flex flex-col gap-[18px] border-t border-charcoal px-6 pt-7 pb-8 md:gap-6 md:px-16 md:py-12" aria-labelledby="otras-titulo" data-otras-seccion>
+      <section hidden class="flex flex-col gap-[18px] border-t border-hairline px-6 pt-7 pb-8 md:gap-6 md:px-16 md:py-12" aria-labelledby="otras-titulo" data-otras-seccion>
         <div class="flex flex-col items-start gap-1 md:flex-row md:items-center md:justify-between md:gap-6">
           <h2 id="otras-titulo" class="text-[28px] leading-[31px] font-bold md:text-[40px] md:leading-[44px] md:tracking-[-0.03em]">Hay más caminos por descubrir.</h2>
           <a
             href="/#catalogo"
-            class="shrink-0 text-sm leading-6 hover:underline md:rounded-3xl md:border md:border-charcoal md:px-4 md:py-2.5 md:leading-5 md:transition-colors md:hover:bg-charcoal md:hover:text-cream md:hover:no-underline"
+            class="shrink-0 text-sm leading-6 hover:underline md:rounded-[4px] md:border md:border-control md:px-4 md:py-2.5 md:leading-5 md:transition-colors md:hover:border-ink md:hover:bg-ink md:hover:text-stone md:hover:no-underline"
           >
             Ver catálogo →
           </a>
         </div>
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4" data-otras></div>
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6" data-otras></div>
       </section>
     </div>
   </main>
@@ -125,53 +124,70 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
   <SiteFooter />
 
   <template data-spec-template>
-    <div class="flex items-center justify-between gap-6 border-t border-charcoal py-2.5 md:items-start md:py-3.5">
+    <div class="flex items-center justify-between gap-6 border-t border-hairline py-2.5 md:items-start md:py-3.5">
       <dt></dt>
       <dd class="text-right"></dd>
     </div>
   </template>
 
   <template data-size-template>
-    <li class="grid h-11 min-w-12 place-items-center rounded-md border border-charcoal px-3 text-base leading-6 md:h-auto md:px-[22px] md:py-3"></li>
+    <li class="grid h-11 min-w-12 place-items-center rounded-[6px] border border-hairline px-3 text-base leading-6 md:h-auto md:px-[22px] md:py-3"></li>
   </template>
 
   <template data-otra-template>
     <article
-      class="flex flex-col gap-2.5 overflow-hidden rounded-2xl border border-charcoal bg-cream p-2.5 shadow-[0_4px_12px_0_#4c454124] md:gap-0 md:p-0 md:shadow-none"
+      class="flex flex-col gap-2.5 overflow-hidden rounded-[4px] border border-hairline bg-stone p-2.5 md:gap-0 md:p-0"
     >
       <div class="flex items-center gap-3 md:contents">
         <a
-          class="relative block size-[126px] shrink-0 overflow-hidden rounded-lg bg-gold transition-opacity hover:opacity-90 md:h-[190px] md:w-full md:rounded-none"
+          class="relative block size-[126px] shrink-0 overflow-hidden rounded-[4px] bg-studio transition-opacity hover:opacity-90 md:h-[232px] md:w-full md:rounded-none"
           tabindex="-1"
           aria-hidden="true"
           data-slot="media"
         ></a>
-        <div class="flex min-w-0 flex-1 flex-col gap-1 md:gap-[3px] md:px-4 md:pt-4 md:pb-3">
-          <div class="flex items-center justify-between gap-2 md:justify-start">
-            <p class="text-[11px] leading-4 md:tracking-[0.12em]" data-slot="label"></p>
-            <span
-              class="rounded-full border border-charcoal px-2 py-0.5 font-heading text-[11px] leading-none font-bold tracking-tight tabular-nums"
-              data-slot="number"
-              hidden
-            ></span>
+        <div class="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:justify-between md:gap-4 md:px-6 md:py-[18px]">
+          <div class="flex min-w-0 flex-1 flex-col gap-1 md:gap-[3px]">
+            <div class="flex items-center justify-between gap-2 md:justify-start">
+              <p class="text-[11px] leading-4 md:tracking-[0.12em]" data-slot="label"></p>
+              <span
+                class="rounded-[4px] border border-hairline bg-ivory px-2 py-0.5 font-heading text-[11px] leading-none font-bold tracking-tight tabular-nums"
+                data-slot="number"
+                hidden
+              ></span>
+            </div>
+            <h3 class="text-[23px] leading-[26px] font-bold md:text-[28px] md:leading-8 md:tracking-[-0.02em]">
+              <a class="hover:underline" data-slot="name"></a>
+            </h3>
+            <p class="font-heading text-[19px] leading-[22px] font-bold md:text-[22px] md:leading-[1.1]" data-slot="price"></p>
           </div>
-          <h3 class="text-[23px] leading-[26px] font-bold md:text-[22px] md:leading-[26px] md:tracking-[-0.02em]">
-            <a class="hover:underline" data-slot="name"></a>
-          </h3>
-          <p class="font-heading text-[19px] leading-[22px] font-bold md:text-[20px] md:leading-[1.1]" data-slot="price"></p>
+          <div class="hidden shrink-0 items-center gap-2.5 md:flex">
+            <button
+              type="button"
+              class="flex h-11 min-w-[128px] items-center justify-center rounded-[4px] border border-control px-6 text-sm leading-5 whitespace-nowrap text-ink transition-colors hover:border-ink hover:bg-ink/5"
+              data-slot="ask"
+            >
+              Consultar
+            </button>
+            <a
+              class="flex h-11 w-[140px] items-center justify-center rounded-[4px] bg-ink px-3 text-sm leading-5 font-semibold whitespace-pre text-stone transition-opacity hover:opacity-90"
+              data-slot="detail"
+            >
+              {'Ver ficha  →'}
+            </a>
+          </div>
         </div>
       </div>
-      <div class="flex w-full items-center gap-2.5 md:mt-auto md:px-4 md:pb-4">
+      <div class="flex w-full items-center gap-2.5 md:hidden">
         <button
           type="button"
-          class="flex h-11 min-w-0 flex-1 items-center justify-center rounded-3xl border border-charcoal px-3 text-sm leading-5 whitespace-nowrap text-charcoal transition-colors hover:bg-charcoal/10"
-          data-slot="ask"
+          class="flex h-11 min-w-0 flex-1 items-center justify-center rounded-[4px] border border-control px-3 text-sm leading-5 whitespace-nowrap text-ink transition-colors hover:border-ink hover:bg-ink/5"
+          data-slot="ask-mobile"
         >
           Consultar
         </button>
         <a
-          class="flex h-11 min-w-0 flex-1 items-center justify-center rounded-3xl bg-charcoal px-3 text-sm leading-5 font-semibold whitespace-pre text-cream transition-opacity hover:opacity-90"
-          data-slot="detail"
+          class="flex h-11 min-w-0 flex-1 items-center justify-center rounded-[4px] bg-ink px-3 text-sm leading-5 font-semibold whitespace-pre text-stone transition-opacity hover:opacity-90"
+          data-slot="detail-mobile"
         >
           {'Ver ficha  →'}
         </a>
@@ -285,7 +301,7 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
             const button = document.createElement('button');
             button.type = 'button';
             button.className =
-              'relative h-14 w-[72px] shrink-0 overflow-hidden rounded-lg border border-charcoal/30 bg-olive/30 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal aria-pressed:border-charcoal aria-pressed:ring-2 aria-pressed:ring-charcoal md:h-16 md:w-20';
+              'relative h-14 w-[72px] shrink-0 overflow-hidden rounded-[4px] border border-hairline bg-studio/50 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-pressed:border-ink aria-pressed:ring-1 aria-pressed:ring-ink md:h-16 md:w-20';
             button.setAttribute('aria-label', `Ver foto ${index + 1} de ${images.length}`);
             button.setAttribute('aria-pressed', String(index === 0));
             const img = document.createElement('img');
@@ -327,13 +343,11 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
     );
   }
 
-  function renderOther(bike: Bike, index: number) {
+  function renderOther(bike: Bike) {
     const card = clone<HTMLElement>('[data-otra-template]');
     const slot = <T extends HTMLElement>(name: string) => card.querySelector<T>(`[data-slot="${name}"]`)!;
     const name = bikeName(bike);
     const media = slot<HTMLAnchorElement>('media');
-    // Figma: gold first, then olive
-    if (index % 2 === 1) media.classList.replace('bg-gold', 'bg-olive');
     media.href = bikeHref(bike);
     const smallArt = $<HTMLTemplateElement>(`[data-art-small="${ART[bike.category]}"]`);
     const [cover] = bikeImages(bike);
@@ -361,10 +375,13 @@ const consultar = 'rounded-[28px] bg-charcoal text-cream transition-opacity hove
     link.textContent = name;
     link.href = href;
     slot('price').textContent = formatPrice(bike.salePrice) ?? 'Precio a consultar';
-    slot('ask').setAttribute('aria-label', `Consultar por ${name}`);
-    const detail = slot<HTMLAnchorElement>('detail');
-    detail.href = href;
-    detail.setAttribute('aria-label', `Ver ficha de ${name}`);
+    card.querySelectorAll<HTMLButtonElement>('[data-slot="ask"], [data-slot="ask-mobile"]').forEach((btn) => {
+      btn.setAttribute('aria-label', `Consultar por ${name}`);
+    });
+    card.querySelectorAll<HTMLAnchorElement>('[data-slot="detail"], [data-slot="detail-mobile"]').forEach((detail) => {
+      detail.href = href;
+      detail.setAttribute('aria-label', `Ver ficha de ${name}`);
+    });
     return card;
   }
 

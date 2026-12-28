@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import BikeScrollSequence from '@/components/BikeScrollSequence.astro';
 import Logo from '@/components/Logo.astro';
 import flecha from '@/assets/icons/flecha-derecha.svg';
+import flechaLight from '@/assets/icons/flecha-derecha-light.svg';
 ---
 
 <!-- 01 · Inicio → 02 · Giro visual: the hero stays pinned while the bike turns to face you;
@@ -15,7 +16,7 @@ import flecha from '@/assets/icons/flecha-derecha.svg';
 >
   <div class="absolute inset-0 flex flex-col">
     <!-- Navegación -->
-    <header class="flex h-16 shrink-0 items-center border-b border-charcoal px-6 md:h-24 md:px-16">
+    <header class="flex h-16 shrink-0 items-center border-b border-hairline px-6 md:h-24 md:px-16">
       <Logo />
     </header>
 
@@ -34,11 +35,20 @@ import flecha from '@/assets/icons/flecha-derecha.svg';
 
       <a
         href="#catalogo"
-        class="group mt-1 inline-flex items-center gap-6 rounded-[32px] bg-gold px-6 py-4 text-base leading-normal transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal md:mt-0"
+        class="group mt-1 inline-flex items-center gap-6 rounded-[4px] bg-ink px-6 py-4 text-base leading-normal text-stone transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:mt-0"
       >
         Ver bicicletas
-        <Image src={flecha} alt="" class="size-6 transition-transform group-hover:translate-x-1" />
+        <Image src={flechaLight} alt="" class="size-6 transition-transform group-hover:translate-x-1" />
       </a>
+
+      <!-- Notas de la bicicleta (desktop) -->
+      <div class="pointer-events-none absolute top-[54px] right-16 hidden flex-col items-start gap-1 leading-normal whitespace-nowrap md:flex">
+        <p class="text-xs">GRAVEL</p>
+        <p class="text-[13px]">Fuera de la rutina.</p>
+      </div>
+      <p class="pointer-events-none mt-auto hidden pb-6 text-[11px] leading-normal whitespace-pre md:block">
+        {'01 / 03     EXPLORÁ SIN LÍMITES'}
+      </p>
 
       <!-- Notas de la bicicleta (mobile): right under the bike (positioned in the style block) -->
       <div class="bike-notes absolute right-6 left-6 flex items-end justify-between md:hidden">
@@ -51,7 +61,7 @@ import flecha from '@/assets/icons/flecha-derecha.svg';
     </div>
 
     <!-- Pie del hero -->
-    <div class="flex shrink-0 flex-col items-start gap-2 border-t border-charcoal px-6 pt-4 pb-[18px] md:h-[100px] md:flex-row md:items-center md:justify-between md:gap-4 md:px-16 md:py-0">
+    <div class="flex shrink-0 flex-col items-start gap-2 border-t border-hairline px-6 pt-4 pb-[18px] md:h-[100px] md:flex-row md:items-center md:justify-between md:gap-4 md:px-16 md:py-0">
       <p class="text-[11px] leading-[15px] md:text-xs md:leading-normal">DOS RUEDAS. INFINITAS POSIBILIDADES.</p>
 
       <div class="grid justify-items-start md:ml-auto md:justify-items-end">

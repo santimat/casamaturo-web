@@ -3,10 +3,15 @@
 @import "@fontsource-variable/inter";
 
 @theme {
-  --color-cream: #FCF0DA;
-  --color-olive: #AEAC78;
-  --color-gold: #F2C46A;
-  --color-charcoal: #4C4541;
+  --color-stone: #F2EFE9;
+  --color-ivory: #FAF8F4;
+  --color-studio: #E6E1D8;
+  --color-ink: #1E1D1B;
+  --color-muted: #6E6A63;
+  --color-hairline: #D8D2C7;
+  --color-control: #B5AEA2;
+  --color-bronze: #A88952;
+  --color-stock: #5F6F52;
 
   --font-heading: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -15,12 +20,12 @@
 @layer base {
   :root {
     color-scheme: light;
-    accent-color: var(--color-charcoal);
+    accent-color: var(--color-ink);
   }
 
   ::selection {
-    background-color: var(--color-gold);
-    color: var(--color-charcoal);
+    background-color: color-mix(in srgb, var(--color-bronze) 32%, var(--color-stone));
+    color: var(--color-ink);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -55,11 +60,11 @@
   }
 }
 
-/* Branded <select> dropdown matching the cream / charcoal / gold palette.
+/* Branded <select> dropdown matching the stone / ivory / ink editorial palette.
    Uses appearance: base-select where supported and degrades gracefully to styled native options. */
 .themed-select option {
-  background-color: var(--color-cream);
-  color: var(--color-charcoal);
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
 }
 
 @supports (appearance: base-select) {
@@ -77,36 +82,36 @@
   }
 
   .themed-select::picker(select) {
-    background-color: var(--color-cream);
-    color: var(--color-charcoal);
-    border: 1px solid var(--color-charcoal);
-    border-radius: 0.5rem;
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline);
+    border-radius: 4px;
     padding: 0.25rem;
     margin-block: 0.25rem;
-    box-shadow: 0 8px 24px #4c454126;
+    box-shadow: 0 8px 24px #1e1d1b1a;
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .themed-select option {
     padding: 0.5rem 0.75rem;
-    border-radius: 0.375rem;
-    color: var(--color-charcoal);
+    border-radius: 4px;
+    color: var(--color-ink);
     cursor: pointer;
     transition: background-color 150ms ease;
   }
 
   .themed-select option:hover,
   .themed-select option:focus-visible {
-    background-color: color-mix(in srgb, var(--color-charcoal) 10%, var(--color-cream));
+    background-color: var(--color-stone);
   }
 
   .themed-select option:checked {
-    background-color: var(--color-gold);
+    background-color: var(--color-studio);
     font-weight: 600;
   }
 
   .themed-select option::checkmark {
-    color: var(--color-charcoal);
+    color: var(--color-ink);
   }
 }
