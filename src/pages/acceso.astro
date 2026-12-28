@@ -1,0 +1,158 @@
+---
+import Base from '@/layouts/Base.astro';
+import LogoPrincipal from '@/components/LogoPrincipal.astro';
+
+export const prerender = false;
+---
+
+<Base
+  title="Acceso · Casa Maturo"
+  description="Ingreso al panel de administración de Casa Maturo."
+>
+  <main class="flex min-h-svh flex-col items-center justify-center px-6 py-12">
+    <div class="w-full max-w-[420px]">
+      <div class="mb-8 flex justify-center">
+        <LogoPrincipal />
+      </div>
+
+      <section class="rounded-[4px] border border-hairline bg-ivory p-7 shadow-[0_8px_24px_#1e1d1b0a] md:p-8">
+        <div class="mb-6">
+          <p class="text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
+            Administración
+          </p>
+          <h1 class="mt-1.5 font-heading text-[26px] leading-[1.15] font-medium tracking-[-0.02em] text-ink">
+            Iniciar sesión
+          </h1>
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            Ingresá la contraseña de administración para gestionar el catálogo de bicicletas.
+          </p>
+        </div>
+
+        <form id="login-form" class="flex flex-col gap-5" novalidate>
+          <div class="flex flex-col gap-2">
+            <label
+              for="password"
+              class="text-xs font-medium tracking-[0.06em] text-ink uppercase"
+            >
+              Contraseña
+            </label>
+            <div class="relative">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="Ingresá tu contraseña"
+                class="h-11 w-full rounded-[4px] border border-control bg-stone/50 px-3.5 pr-16 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-ink focus:bg-ivory focus:outline-none"
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                class="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-[4px] px-2 py-1 text-xs font-medium text-muted transition-colors hover:text-ink"
+                aria-label="Mostrar contraseña"
+              >
+                Ver
+              </button>
+            </div>
+          </div>
+
+          <p
+            id="login-error"
+            role="alert"
+            hidden
+            class="rounded-[4px] border border-red-800/20 bg-red-900/5 px-3.5 py-2.5 text-xs leading-relaxed text-red-900"
+          ></p>
+
+          <button
+            type="submit"
+            id="login-submit"
+            class="flex h-11 w-full items-center justify-center rounded-[4px] bg-ink px-4 text-sm font-medium text-ivory transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            Ingresar al panel
+          </button>
+        </form>
+      </section>
+
+      <div class="mt-6 text-center">
+        <a
+          href="/"
+          class="text-xs font-medium tracking-[0.04em] text-muted transition-colors hover:text-ink"
+        >
+          ← Volver al catálogo
+        </a>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#login-form');
+  const passwordInput = document.querySelector<HTMLInputElement>('#password');
+  const toggleBtn = document.querySelector<HTMLButtonElement>('#toggle-password');
+  const errorBox = document.querySelector<HTMLParagraphElement>('#login-error');
+  const submitBtn = document.querySelector<HTMLButtonElement>('#login-submit');
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!passwordInput) return;
+    const isPassword = passwordInput.type === 'password';
+    passwordInput.type = isPassword ? 'text' : 'password';
+    toggleBtn.textContent = isPassword ? 'Ocultar' : 'Ver';
+    toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  });
+
+  function showError(message: string) {
+    if (!errorBox) return;
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+  }
+
+  function clearError() {
+    if (!errorBox) return;
+    errorBox.textContent = '';
+    errorBox.hidden = true;
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError();
+
+    const password = passwordInput?.value ?? '';
+    if (!password) {
+      showError('Ingresá la contraseña para continuar.');
+      passwordInput?.focus();
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verificando…';
+    }
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as { message?: string };
+
+      if (!response.ok) {
+        showError(data.message || 'Contraseña incorrecta.');
+        passwordInput?.focus();
+        passwordInput?.select();
+        return;
+      }
+
+      window.location.assign('/admin');
+    } catch {
+      showError('No pudimos conectarnos con el servidor. Intentá de nuevo.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Ingresar al panel';
+      }
+    }
+  });
+</script>

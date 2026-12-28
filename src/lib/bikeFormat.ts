@@ -15,6 +15,13 @@ const kilos = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
 /** "$ 1.249.000"; null when the bike has no price */
 export const formatPrice = (price: number | null) => (price == null ? null : `$ ${pesos.format(price)}`);
 
+/** Public catalog/detail price label: $0 renders as "Precio sin especificar" */
+export const formatPublicPrice = (price: number | null) => {
+  if (price == null) return 'Precio a consultar';
+  if (price <= 0) return 'Precio sin especificar';
+  return `$ ${pesos.format(price)}`;
+};
+
 /** "#1"; null when the bike has no number */
 export const formatBikeNumber = (bikeNumber: number | null | undefined) => (bikeNumber == null ? null : `#${bikeNumber}`);
 

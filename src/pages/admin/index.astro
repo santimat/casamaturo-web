@@ -1,0 +1,1629 @@
+---
+import Base from '@/layouts/Base.astro';
+import Logo from '@/components/Logo.astro';
+import { CATEGORIES, FRAME_SIZES, GEARS_COUNTS, WHEEL_SIZES } from '@/schemas/bikes';
+import { CATEGORY_LABELS } from '@/lib/bikeFormat';
+
+export const prerender = false;
+---
+
+<Base
+  title="Administración · Casa Maturo"
+  description="Panel de administración de bicicletas de Casa Maturo."
+>
+  <div class="flex min-h-svh flex-col">
+    <!-- Barra superior -->
+    <header class="border-b border-hairline bg-ivory/90 backdrop-blur-xs">
+      <div class="flex flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-10">
+        <div class="flex items-center gap-4">
+          <Logo />
+          <span class="hidden h-5 w-px bg-hairline sm:block" aria-hidden="true"></span>
+          <span class="rounded-[4px] border border-hairline bg-stone px-2.5 py-1 text-[11px] font-medium tracking-[0.12em] text-muted uppercase">
+            Admin
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a
+            href="/"
+            class="inline-flex h-9 items-center rounded-[4px] border border-control px-3.5 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-ink/5"
+          >
+            Ver catálogo
+          </a>
+          <button
+            type="button"
+            id="logout-btn"
+            class="inline-flex h-9 items-center rounded-[4px] bg-ink px-3.5 text-xs font-medium text-ivory transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-5 py-8 md:px-10 md:py-10">
+      <div class="flex flex-col gap-6">
+        <!-- Encabezado y CTA -->
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
+              Gestión de inventario
+            </p>
+            <h1 class="mt-1 font-heading text-3xl leading-[1.1] font-medium tracking-[-0.02em] text-ink">
+              Bicicletas
+            </h1>
+            <p id="admin-summary" class="mt-1.5 text-sm text-muted">Cargando bicicletas…</p>
+          </div>
+
+          <button
+            type="button"
+            id="new-bike-btn"
+            class="inline-flex h-11 items-center justify-center gap-2 rounded-[4px] bg-ink px-5 text-sm font-medium text-ivory transition-opacity hover:opacity-90"
+          >
+            <span aria-hidden="true">+</span>
+            Nueva bicicleta
+          </button>
+        </div>
+
+        <!-- Filtros -->
+        <section class="grid grid-cols-1 gap-3 rounded-[4px] border border-hairline bg-ivory p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="filter-q" class="text-[11px] font-medium tracking-[0.08em] text-muted uppercase">
+              Buscar
+            </label>
+            <input
+              id="filter-q"
+              type="search"
+              placeholder="Marca, modelo, rodado…"
+              class="h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink placeholder:text-muted/70 focus:border-ink focus:bg-ivory focus:outline-none"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="filter-category" class="text-[11px] font-medium tracking-[0.08em] text-muted uppercase">
+              Categoría
+            </label>
+            <select
+              id="filter-category"
+              class="themed-select h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            >
+              <option value="">Todas</option>
+              {CATEGORIES.map((category) => (
+                <option value={category}>{CATEGORY_LABELS[category].name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="filter-active" class="text-[11px] font-medium tracking-[0.08em] text-muted uppercase">
+              Estado
+            </label>
+            <select
+              id="filter-active"
+              class="themed-select h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            >
+              <option value="">Todas</option>
+              <option value="true">Activas</option>
+              <option value="false">Inactivas</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="filter-sort" class="text-[11px] font-medium tracking-[0.08em] text-muted uppercase">
+              Orden
+            </label>
+            <select
+              id="filter-sort"
+              class="themed-select h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            >
+              <option value="newest">Más recientes</option>
+              <option value="price_asc">Menor precio</option>
+              <option value="price_desc">Mayor precio</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Mensaje de feedback / error global -->
+        <div
+          id="admin-toast"
+          role="status"
+          hidden
+          class="rounded-[4px] border px-4 py-3 text-sm"
+        ></div>
+
+        <!-- Tabla de bicicletas -->
+        <section class="overflow-hidden rounded-[4px] border border-hairline bg-ivory">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[780px] border-collapse text-left text-sm">
+              <thead>
+                <tr class="border-b border-hairline bg-stone/60 text-[11px] font-medium tracking-[0.1em] text-muted uppercase">
+                  <th class="px-4 py-3.5">#</th>
+                  <th class="px-4 py-3.5">Bicicleta</th>
+                  <th class="px-4 py-3.5">Categoría</th>
+                  <th class="px-4 py-3.5">Precio venta</th>
+                  <th class="px-4 py-3.5">Costo</th>
+                  <th class="px-4 py-3.5">Stock / Colores</th>
+                  <th class="px-4 py-3.5">Estado</th>
+                  <th class="px-4 py-3.5 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="bikes-tbody" class="divide-y divide-hairline">
+                <tr>
+                  <td colspan="8" class="px-4 py-12 text-center text-sm text-muted">
+                    Cargando bicicletas…
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Paginación -->
+          <div
+            id="pagination-bar"
+            class="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-3 text-xs text-muted"
+          >
+            <span id="pagination-info">—</span>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="prev-page-btn"
+                disabled
+                class="h-8 rounded-[4px] border border-control px-3 font-medium text-ink transition-colors hover:border-ink hover:bg-ink/5 disabled:opacity-40"
+              >
+                Anterior
+              </button>
+              <button
+                type="button"
+                id="next-page-btn"
+                disabled
+                class="h-8 rounded-[4px] border border-control px-3 font-medium text-ink transition-colors hover:border-ink hover:bg-ink/5 disabled:opacity-40"
+              >
+                Siguiente
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Crear / Editar bicicleta -->
+  <dialog
+    id="bike-dialog"
+    class="m-auto w-[min(94vw,760px)] max-h-[90svh] overflow-hidden rounded-[4px] border border-hairline bg-ivory p-0 text-ink shadow-[0_24px_60px_#1e1d1b2e] backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
+  >
+    <div class="flex max-h-[90svh] flex-col">
+      <div class="flex items-center justify-between border-b border-hairline px-6 py-4">
+        <div>
+          <p class="text-[11px] font-medium tracking-[0.12em] text-muted uppercase" id="dialog-eyebrow">
+            Catálogo
+          </p>
+          <h2 id="dialog-title" class="font-heading text-xl font-medium text-ink">
+            Nueva bicicleta
+          </h2>
+        </div>
+        <button
+          type="button"
+          id="dialog-close-btn"
+          aria-label="Cerrar"
+          class="inline-flex size-8 items-center justify-center rounded-[4px] text-muted transition-colors hover:bg-stone hover:text-ink"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="bike-form" class="flex min-h-0 flex-1 flex-col">
+        <div class="flex-1 overflow-y-auto px-6 py-5">
+          <input type="hidden" id="bike-id" name="id" />
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <!-- Marca -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-brand" class="text-xs font-medium text-ink">
+              Marca <span class="text-bronze">*</span>
+            </label>
+            <input
+              id="field-brand"
+              name="brand"
+              type="text"
+              required
+              maxlength="100"
+              placeholder="Ej: Venzo"
+              class="h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            />
+          </div>
+
+          <!-- Modelo -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-model" class="text-xs font-medium text-ink">
+              Modelo <span class="text-bronze">*</span>
+            </label>
+            <input
+              id="field-model"
+              name="model"
+              type="text"
+              required
+              maxlength="150"
+              placeholder="Ej: Primal EX"
+              class="h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            />
+          </div>
+
+          <!-- Categoría -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-category" class="text-xs font-medium text-ink">
+              Categoría <span class="text-bronze">*</span>
+            </label>
+            <select
+              id="field-category"
+              name="category"
+              required
+              class="themed-select h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            >
+              {CATEGORIES.map((category) => (
+                <option value={category}>{CATEGORY_LABELS[category].name}</option>
+              ))}
+            </select>
+          </div>
+
+          <!-- Rodado -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-wheelSize" class="text-xs font-medium text-ink">
+              Rodado <span class="text-bronze">*</span>
+            </label>
+            <select
+              id="field-wheelSize"
+              name="wheelSize"
+              required
+              class="themed-select h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            >
+              {WHEEL_SIZES.map((size) => (
+                <option value={size}>{size}</option>
+              ))}
+            </select>
+          </div>
+
+          <!-- Precio venta -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-salePrice" class="text-xs font-medium text-ink">Precio de venta ($)</label>
+            <input
+              id="field-salePrice"
+              name="salePrice"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="Ej: 450.000"
+              class="h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink tabular-nums focus:border-ink focus:bg-ivory focus:outline-none"
+            />
+          </div>
+
+          <!-- Precio costo -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-costPrice" class="text-xs font-medium text-ink">Precio de costo ($)</label>
+            <input
+              id="field-costPrice"
+              name="costPrice"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="Ej: 320.000"
+              class="h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink tabular-nums focus:border-ink focus:bg-ivory focus:outline-none"
+            />
+          </div>
+
+          <!-- Cuadro -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-frameType" class="text-xs font-medium text-ink">Cuadro</label>
+            <input
+              id="field-frameType"
+              name="frameType"
+              type="text"
+              maxlength="100"
+              placeholder="Ej: Aluminio 6061"
+              class="h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            />
+          </div>
+
+          <!-- Talle -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-frameSize" class="text-xs font-medium text-ink">Talle</label>
+            <select
+              id="field-frameSize"
+              name="frameSize"
+              class="themed-select h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            >
+              <option value="">Sin especificar</option>
+              {FRAME_SIZES.map((size) => (
+                <option value={size}>{size}</option>
+              ))}
+            </select>
+          </div>
+
+          <!-- Frenos -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-brakeType" class="text-xs font-medium text-ink">Frenos</label>
+            <input
+              id="field-brakeType"
+              name="brakeType"
+              type="text"
+              maxlength="100"
+              placeholder="Ej: Disco hidráulico"
+              class="h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            />
+          </div>
+
+          <!-- Cambios -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-hasGears" class="text-xs font-medium text-ink">¿Tiene cambios?</label>
+            <select
+              id="field-hasGears"
+              name="hasGears"
+              class="themed-select h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            >
+              <option value="">Sin especificar</option>
+              <option value="true">Sí</option>
+              <option value="false">No (sin cambios)</option>
+            </select>
+          </div>
+
+          <!-- Marca cambios -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-gearsBrand" class="text-xs font-medium text-ink">Marca de cambios</label>
+            <input
+              id="field-gearsBrand"
+              name="gearsBrand"
+              type="text"
+              maxlength="100"
+              placeholder="Ej: Shimano Tourney"
+              class="h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            />
+          </div>
+
+          <!-- Cantidad velocidades -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-gearsCount" class="text-xs font-medium text-ink">Velocidades</label>
+            <select
+              id="field-gearsCount"
+              name="gearsCount"
+              class="themed-select h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            >
+              <option value="">Sin especificar</option>
+              {GEARS_COUNTS.map((count) => (
+                <option value={count}>{count} velocidades</option>
+              ))}
+            </select>
+          </div>
+
+          <!-- Peso -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-weightKg" class="text-xs font-medium text-ink">Peso (kg)</label>
+            <input
+              id="field-weightKg"
+              name="weightKg"
+              type="number"
+              min="0.01"
+              max="999.99"
+              step="0.01"
+              placeholder="Ej: 13.5"
+              class="h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            />
+          </div>
+
+          <!-- Peso máximo -->
+          <div class="flex flex-col gap-1.5">
+            <label for="field-maxWeightKg" class="text-xs font-medium text-ink">Peso máximo soportado (kg)</label>
+            <input
+              id="field-maxWeightKg"
+              name="maxWeightKg"
+              type="number"
+              min="1"
+              max="1000"
+              step="1"
+              placeholder="Ej: 120"
+              class="h-10 rounded-[4px] border border-control bg-stone/40 px-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            />
+          </div>
+
+          <!-- Descripción -->
+          <div class="flex flex-col gap-1.5 sm:col-span-2">
+            <label for="field-description" class="text-xs font-medium text-ink">Descripción</label>
+            <textarea
+              id="field-description"
+              name="description"
+              rows="3"
+              placeholder="Detalles destacados del modelo…"
+              class="rounded-[4px] border border-control bg-stone/40 p-3 text-sm text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+            ></textarea>
+          </div>
+
+          <!-- Imágenes -->
+          <div class="flex flex-col gap-2 sm:col-span-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-ink">
+                Imágenes <span class="font-normal text-muted">(la primera es la portada)</span>
+              </span>
+              <span id="images-counter" class="text-[11px] font-medium text-muted tabular-nums">
+                0 / 5
+              </span>
+            </div>
+
+            <div id="images-grid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-5"></div>
+
+            <input
+              id="image-file-input"
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,.avif,.heic,.heif,.gif,image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,image/gif"
+              multiple
+              class="sr-only"
+            />
+            <p class="text-[11px] text-muted">
+              Arrastrá las fotos para cambiar el orden (la primera es la portada). Formatos válidos: JPG, PNG, WebP, AVIF, HEIC o GIF.
+            </p>
+          </div>
+
+          <!-- Colores y stock -->
+          <div class="flex flex-col gap-2.5 sm:col-span-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-ink">Colores y stock</span>
+              <button
+                type="button"
+                id="add-color-btn"
+                class="rounded-[4px] border border-control px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-ink/5"
+              >
+                + Agregar color
+              </button>
+            </div>
+            <div id="colors-list" class="flex flex-col gap-2"></div>
+          </div>
+
+          <!-- Activa -->
+          <label class="flex items-center gap-2.5 pt-1 sm:col-span-2">
+            <input
+              id="field-isActive"
+              name="isActive"
+              type="checkbox"
+              checked
+              class="size-4 rounded-[2px] border-control accent-ink"
+            />
+            <span class="text-sm text-ink">Visible en el catálogo público (activa)</span>
+          </label>
+        </div>
+        </div>
+
+        <div class="shrink-0 border-t border-hairline bg-ivory px-6 py-4">
+          <p
+            id="dialog-error"
+            role="alert"
+            hidden
+            class="mb-3 rounded-[4px] border border-red-800/20 bg-red-900/5 px-3.5 py-2.5 text-xs leading-relaxed text-red-900"
+          ></p>
+
+          <div class="flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              id="dialog-cancel-btn"
+              class="h-10 rounded-[4px] border border-control px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-ink/5"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              id="dialog-submit-btn"
+              class="h-10 rounded-[4px] bg-ink px-5 text-sm font-medium text-ivory transition-opacity hover:opacity-90 disabled:opacity-50"
+            >
+              Guardar
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modal Confirmar eliminación -->
+  <dialog
+    id="delete-dialog"
+    class="m-auto w-[min(92vw,420px)] rounded-[4px] border border-hairline bg-ivory p-6 text-ink shadow-[0_24px_60px_#1e1d1b2e] backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
+  >
+    <p class="text-[11px] font-medium tracking-[0.12em] text-muted uppercase">Confirmar acción</p>
+    <h2 class="mt-1 font-heading text-xl font-medium text-ink">Eliminar bicicleta</h2>
+    <p id="delete-dialog-message" class="mt-2.5 text-sm leading-relaxed text-muted"></p>
+
+    <div class="mt-6 flex items-center justify-end gap-2.5">
+      <button
+        type="button"
+        id="delete-cancel-btn"
+        class="h-10 rounded-[4px] border border-control px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-ink/5"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        id="delete-confirm-btn"
+        class="h-10 rounded-[4px] bg-red-800 px-4 text-sm font-medium text-ivory transition-opacity hover:opacity-90 disabled:opacity-50"
+      >
+        Eliminar
+      </button>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  import { CATEGORY_LABELS, formatBikeNumber, formatPrice } from '@/lib/bikeFormat';
+  import type { Category } from '@/schemas/bikes';
+
+  interface AdminBikeColor {
+    id?: string;
+    name: string;
+    hex: string;
+    stock: number;
+  }
+
+  interface AdminBike {
+    id: string;
+    bikeNumber: number | null;
+    brand: string;
+    model: string;
+    wheelSize: string;
+    category: Category;
+    slug: string;
+    salePrice: number | null;
+    costPrice: number | null;
+    description: string | null;
+    frameType: string | null;
+    frameSize: string | null;
+    brakeType: string | null;
+    hasGears: boolean | null;
+    gearsBrand: string | null;
+    gearsCount: string | null;
+    weightKg: number | null;
+    maxWeightKg: number | null;
+    images: string[];
+    imagePreviews?: string[];
+    isActive: boolean;
+    colors: AdminBikeColor[];
+  }
+
+  interface FormImageItem {
+    id: string;
+    url?: string;
+    previewUrl: string;
+    uploading?: boolean;
+  }
+
+  const MAX_BIKE_IMAGES = 5;
+
+  interface PaginatedResponse {
+    items: AdminBike[];
+    pagination: {
+      page: number;
+      pageSize: number;
+      totalItems: number;
+      totalPages: number;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+    };
+  }
+
+  interface ApiErrorPayload {
+    message?: string;
+    details?: Array<{ path?: string; message?: string }>;
+  }
+
+  const state = {
+    page: 1,
+    pageSize: 15,
+    q: '',
+    category: '',
+    isActive: '',
+    sort: 'newest',
+    items: [] as AdminBike[],
+    deletingBike: null as AdminBike | null,
+    formImages: [] as FormImageItem[],
+  };
+
+  // DOM refs
+  const summaryEl = document.querySelector<HTMLParagraphElement>('#admin-summary');
+  const tbodyEl = document.querySelector<HTMLTableSectionElement>('#bikes-tbody');
+  const paginationInfoEl = document.querySelector<HTMLSpanElement>('#pagination-info');
+  const prevPageBtn = document.querySelector<HTMLButtonElement>('#prev-page-btn');
+  const nextPageBtn = document.querySelector<HTMLButtonElement>('#next-page-btn');
+  const toastEl = document.querySelector<HTMLDivElement>('#admin-toast');
+
+  const filterQ = document.querySelector<HTMLInputElement>('#filter-q');
+  const filterCategory = document.querySelector<HTMLSelectElement>('#filter-category');
+  const filterActive = document.querySelector<HTMLSelectElement>('#filter-active');
+  const filterSort = document.querySelector<HTMLSelectElement>('#filter-sort');
+
+  const logoutBtn = document.querySelector<HTMLButtonElement>('#logout-btn');
+  const newBikeBtn = document.querySelector<HTMLButtonElement>('#new-bike-btn');
+
+  // Create/Edit Dialog
+  const bikeDialog = document.querySelector<HTMLDialogElement>('#bike-dialog');
+  const dialogEyebrow = document.querySelector<HTMLParagraphElement>('#dialog-eyebrow');
+  const dialogTitle = document.querySelector<HTMLHeadingElement>('#dialog-title');
+  const dialogCloseBtn = document.querySelector<HTMLButtonElement>('#dialog-close-btn');
+  const dialogCancelBtn = document.querySelector<HTMLButtonElement>('#dialog-cancel-btn');
+  const dialogSubmitBtn = document.querySelector<HTMLButtonElement>('#dialog-submit-btn');
+  const dialogError = document.querySelector<HTMLParagraphElement>('#dialog-error');
+  const bikeForm = document.querySelector<HTMLFormElement>('#bike-form');
+  const colorsList = document.querySelector<HTMLDivElement>('#colors-list');
+  const addColorBtn = document.querySelector<HTMLButtonElement>('#add-color-btn');
+
+  const bikeIdInput = document.querySelector<HTMLInputElement>('#bike-id');
+  const fieldBrand = document.querySelector<HTMLInputElement>('#field-brand');
+  const fieldModel = document.querySelector<HTMLInputElement>('#field-model');
+  const fieldCategory = document.querySelector<HTMLSelectElement>('#field-category');
+  const fieldWheelSize = document.querySelector<HTMLSelectElement>('#field-wheelSize');
+  const fieldSalePrice = document.querySelector<HTMLInputElement>('#field-salePrice');
+  const fieldCostPrice = document.querySelector<HTMLInputElement>('#field-costPrice');
+  const fieldFrameType = document.querySelector<HTMLInputElement>('#field-frameType');
+  const fieldFrameSize = document.querySelector<HTMLSelectElement>('#field-frameSize');
+  const fieldBrakeType = document.querySelector<HTMLInputElement>('#field-brakeType');
+  const fieldHasGears = document.querySelector<HTMLSelectElement>('#field-hasGears');
+  const fieldGearsBrand = document.querySelector<HTMLInputElement>('#field-gearsBrand');
+  const fieldGearsCount = document.querySelector<HTMLSelectElement>('#field-gearsCount');
+  const fieldWeightKg = document.querySelector<HTMLInputElement>('#field-weightKg');
+  const fieldMaxWeightKg = document.querySelector<HTMLInputElement>('#field-maxWeightKg');
+  const fieldDescription = document.querySelector<HTMLTextAreaElement>('#field-description');
+  const imagesGrid = document.querySelector<HTMLDivElement>('#images-grid');
+  const imagesCounter = document.querySelector<HTMLSpanElement>('#images-counter');
+  const imageFileInput = document.querySelector<HTMLInputElement>('#image-file-input');
+  const fieldIsActive = document.querySelector<HTMLInputElement>('#field-isActive');
+
+  // Delete Dialog
+  const deleteDialog = document.querySelector<HTMLDialogElement>('#delete-dialog');
+  const deleteDialogMessage = document.querySelector<HTMLParagraphElement>('#delete-dialog-message');
+  const deleteCancelBtn = document.querySelector<HTMLButtonElement>('#delete-cancel-btn');
+  const deleteConfirmBtn = document.querySelector<HTMLButtonElement>('#delete-confirm-btn');
+
+  let toastTimer: number | null = null;
+  function showToast(message: string, tone: 'success' | 'error' = 'success') {
+    if (!toastEl) return;
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+    toastEl.className =
+      tone === 'error'
+        ? 'rounded-[4px] border border-red-800/25 bg-red-900/5 px-4 py-3 text-sm text-red-900'
+        : 'rounded-[4px] border border-stock/30 bg-stock/10 px-4 py-3 text-sm text-ink';
+    toastTimer = window.setTimeout(() => {
+      toastEl.hidden = true;
+    }, 4500);
+  }
+
+  function handleUnauthorized(status: number): boolean {
+    if (status === 401) {
+      window.location.assign('/acceso');
+      return true;
+    }
+    return false;
+  }
+
+  function formatApiError(payload: ApiErrorPayload, fallback: string): string {
+    if (Array.isArray(payload.details) && payload.details.length > 0) {
+      const detailText = payload.details
+        .map((d) => (d.path ? `${d.path}: ${d.message}` : d.message))
+        .filter(Boolean)
+        .join(' · ');
+      return payload.message ? `${payload.message} (${detailText})` : detailText;
+    }
+    return payload.message || fallback;
+  }
+
+  function escapeHtml(value: string): string {
+    return value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function addColorRow(color: { name: string; hex: string; stock: number } = { name: '', hex: '#1E1D1B', stock: 1 }) {
+    if (!colorsList) return;
+    const row = document.createElement('div');
+    row.className = 'grid grid-cols-[1fr_auto_88px_auto] items-center gap-2';
+    row.dataset.colorRow = 'true';
+
+    row.innerHTML = `
+      <input
+        type="text"
+        data-color-name
+        placeholder="Nombre (ej: Negro mate)"
+        maxlength="50"
+        value="${escapeHtml(color.name)}"
+        class="h-9 rounded-[4px] border border-control bg-stone/40 px-2.5 text-xs text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+      />
+      <input
+        type="color"
+        data-color-hex
+        value="${/^#[0-9A-Fa-f]{6}$/.test(color.hex) ? color.hex : '#1E1D1B'}"
+        class="h-9 w-11 cursor-pointer rounded-[4px] border border-control bg-ivory p-0.5"
+        aria-label="Color hexadecimal"
+      />
+      <input
+        type="number"
+        data-color-stock
+        min="0"
+        step="1"
+        value="${Number.isFinite(color.stock) ? color.stock : 0}"
+        placeholder="Stock"
+        class="h-9 rounded-[4px] border border-control bg-stone/40 px-2.5 text-xs text-ink focus:border-ink focus:bg-ivory focus:outline-none"
+      />
+      <button
+        type="button"
+        data-remove-color
+        aria-label="Quitar color"
+        class="inline-flex size-9 items-center justify-center rounded-[4px] border border-control text-xs text-muted transition-colors hover:border-ink hover:text-ink"
+      >
+        ✕
+      </button>
+    `;
+
+    row.querySelector('[data-remove-color]')?.addEventListener('click', () => {
+      row.remove();
+    });
+
+    colorsList.appendChild(row);
+  }
+
+  function readColorsFromForm(): AdminBikeColor[] {
+    if (!colorsList) return [];
+    const rows = Array.from(colorsList.querySelectorAll<HTMLDivElement>('[data-color-row]'));
+    const colors: AdminBikeColor[] = [];
+    for (const row of rows) {
+      const name = row.querySelector<HTMLInputElement>('[data-color-name]')?.value.trim() ?? '';
+      const hex = (row.querySelector<HTMLInputElement>('[data-color-hex]')?.value ?? '#1E1D1B').toUpperCase();
+      const stockRaw = row.querySelector<HTMLInputElement>('[data-color-stock]')?.value ?? '0';
+      if (!name) continue;
+      const stock = Math.max(0, Number.parseInt(stockRaw, 10) || 0);
+      colors.push({ name, hex, stock });
+    }
+    return colors;
+  }
+
+  function isUploadingImages(): boolean {
+    return state.formImages.some((item) => item.uploading);
+  }
+
+  function syncSubmitAvailability() {
+    if (!dialogSubmitBtn) return;
+    const uploading = isUploadingImages();
+    dialogSubmitBtn.disabled = uploading;
+    if (uploading) {
+      dialogSubmitBtn.textContent = 'Subiendo fotos…';
+    } else {
+      const editingId = bikeIdInput?.value.trim() || '';
+      dialogSubmitBtn.textContent = editingId ? 'Guardar cambios' : 'Crear bicicleta';
+    }
+  }
+
+  let draggedImageId: string | null = null;
+
+  function reorderFormImages(fromId: string, toId: string) {
+    if (fromId === toId) return;
+    const fromIndex = state.formImages.findIndex((entry) => entry.id === fromId);
+    const toIndex = state.formImages.findIndex((entry) => entry.id === toId);
+    if (fromIndex === -1 || toIndex === -1) return;
+
+    const [moved] = state.formImages.splice(fromIndex, 1);
+    if (!moved) return;
+    state.formImages.splice(toIndex, 0, moved);
+    renderFormImages();
+  }
+
+  function renderFormImages() {
+    if (!imagesGrid) return;
+    const count = state.formImages.length;
+    if (imagesCounter) {
+      imagesCounter.textContent = `${count} / ${MAX_BIKE_IMAGES}`;
+    }
+
+    imagesGrid.innerHTML = '';
+
+    state.formImages.forEach((item, index) => {
+      const tile = document.createElement('div');
+      tile.className = `group relative aspect-square overflow-hidden rounded-[4px] border border-hairline bg-studio transition-all ${
+        item.uploading ? '' : 'cursor-grab active:cursor-grabbing'
+      }`;
+
+      const img = document.createElement('img');
+      img.src = item.previewUrl;
+      img.alt = index === 0 ? 'Portada de bicicleta' : `Imagen ${index + 1}`;
+      img.draggable = false;
+      img.className = `pointer-events-none size-full object-cover transition-transform duration-200 ${
+        item.uploading ? 'opacity-50' : 'group-hover:scale-[1.03]'
+      }`;
+      tile.appendChild(img);
+
+      if (index === 0) {
+        const badge = document.createElement('span');
+        badge.textContent = 'Portada';
+        badge.className =
+          'pointer-events-none absolute bottom-1.5 left-1.5 z-10 rounded-[3px] bg-ink/80 px-1.5 py-0.5 text-[10px] font-medium tracking-[0.04em] text-ivory uppercase';
+        tile.appendChild(badge);
+      }
+
+      if (item.uploading) {
+        const loader = document.createElement('div');
+        loader.className =
+          'absolute inset-0 z-20 flex items-center justify-center bg-ink/35 text-[11px] font-medium text-ivory';
+        loader.textContent = 'Subiendo…';
+        tile.appendChild(loader);
+      } else {
+        tile.draggable = true;
+
+        tile.addEventListener('dragstart', (event) => {
+          draggedImageId = item.id;
+          tile.classList.add('opacity-40');
+          if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', item.id);
+          }
+        });
+
+        tile.addEventListener('dragend', () => {
+          draggedImageId = null;
+          tile.classList.remove('opacity-40');
+          imagesGrid
+            ?.querySelectorAll('[data-drop-target]')
+            .forEach((el) => el.classList.remove('ring-2', 'ring-ink', 'ring-offset-1'));
+        });
+
+        tile.addEventListener('dragover', (event) => {
+          if (!draggedImageId || draggedImageId === item.id) return;
+          event.preventDefault();
+          if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+          tile.dataset.dropTarget = 'true';
+          tile.classList.add('ring-2', 'ring-ink', 'ring-offset-1');
+        });
+
+        tile.addEventListener('dragleave', () => {
+          tile.classList.remove('ring-2', 'ring-ink', 'ring-offset-1');
+        });
+
+        tile.addEventListener('drop', (event) => {
+          event.preventDefault();
+          tile.classList.remove('ring-2', 'ring-ink', 'ring-offset-1');
+          const sourceId = draggedImageId || event.dataTransfer?.getData('text/plain') || '';
+          draggedImageId = null;
+          if (sourceId) {
+            reorderFormImages(sourceId, item.id);
+          }
+        });
+
+        const overlay = document.createElement('div');
+        overlay.className =
+          'absolute inset-0 z-20 flex items-center justify-center bg-ink/45 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100';
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.draggable = false;
+        removeBtn.setAttribute('aria-label', `Eliminar imagen ${index + 1}`);
+        removeBtn.className =
+          'inline-flex size-8 items-center justify-center rounded-full bg-ivory text-sm font-semibold text-ink shadow-sm transition-transform hover:scale-105 hover:bg-red-800 hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory';
+        removeBtn.textContent = '✕';
+        removeBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          state.formImages = state.formImages.filter((entry) => entry.id !== item.id);
+          renderFormImages();
+        });
+
+        overlay.appendChild(removeBtn);
+        tile.appendChild(overlay);
+      }
+
+      imagesGrid.appendChild(tile);
+    });
+
+    if (count < MAX_BIKE_IMAGES) {
+      const addTile = document.createElement('button');
+      addTile.type = 'button';
+      addTile.className =
+        'flex aspect-square flex-col items-center justify-center gap-1 rounded-[4px] border border-dashed border-control bg-stone/40 px-2 text-center text-muted transition-colors hover:border-ink hover:bg-stone hover:text-ink';
+      addTile.innerHTML = `
+        <span class="text-lg leading-none" aria-hidden="true">+</span>
+        <span class="text-[11px] font-medium leading-tight">Agregar foto</span>
+      `;
+      addTile.addEventListener('click', () => {
+        imageFileInput?.click();
+      });
+      imagesGrid.appendChild(addTile);
+    }
+
+    syncSubmitAvailability();
+  }
+
+  const ALLOWED_IMAGE_MIME_TYPES = new Set([
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/avif',
+    'image/heic',
+    'image/heif',
+    'image/gif',
+  ]);
+  const ALLOWED_IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'avif', 'heic', 'heif', 'gif']);
+  const CLIENT_COMPRESS_THRESHOLD_BYTES = 3.5 * 1024 * 1024;
+  const MAX_SERVER_PAYLOAD_BYTES = 4.4 * 1024 * 1024;
+  const MAX_IMAGE_DIMENSION = 1600;
+
+  function showDialogError(message: string) {
+    if (dialogError) {
+      dialogError.textContent = message;
+      dialogError.hidden = false;
+    }
+    showToast(message, 'error');
+  }
+
+  function isAllowedImageFile(file: File): boolean {
+    if (file.type && ALLOWED_IMAGE_MIME_TYPES.has(file.type.toLowerCase())) {
+      return true;
+    }
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+    return ALLOWED_IMAGE_EXTENSIONS.has(ext);
+  }
+
+  function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob | null> {
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), type, quality);
+    });
+  }
+
+  async function compressImageIfNeeded(file: File): Promise<File> {
+    if (file.size <= CLIENT_COMPRESS_THRESHOLD_BYTES) return file;
+
+    let bitmap: ImageBitmap | null = null;
+    try {
+      bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
+      const targetWidth = Math.max(1, Math.round(bitmap.width * scale));
+      const targetHeight = Math.max(1, Math.round(bitmap.height * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+
+      ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+
+      let blob = await canvasToBlob(canvas, 'image/webp', 0.85);
+      let outputType = 'image/webp';
+      let outputExt = 'webp';
+
+      if (!blob || blob.type !== 'image/webp') {
+        blob = await canvasToBlob(canvas, 'image/jpeg', 0.85);
+        outputType = 'image/jpeg';
+        outputExt = 'jpg';
+      }
+
+      if (!blob || blob.size >= file.size) return file;
+
+      const baseName = file.name.replace(/\.[^.]+$/, '') || 'imagen';
+      return new File([blob], `${baseName}.${outputExt}`, { type: outputType });
+    } catch {
+      return file;
+    } finally {
+      bitmap?.close();
+    }
+  }
+
+  async function uploadSelectedFiles(files: FileList) {
+    const remainingSlots = MAX_BIKE_IMAGES - state.formImages.length;
+    if (remainingSlots <= 0) return;
+
+    const allFiles = Array.from(files);
+    const validFiles: File[] = [];
+    const invalidNames: string[] = [];
+
+    for (const file of allFiles) {
+      if (isAllowedImageFile(file)) {
+        validFiles.push(file);
+      } else {
+        invalidNames.push(file.name);
+      }
+    }
+
+    if (invalidNames.length > 0) {
+      const label =
+        invalidNames.length === 1
+          ? `El archivo "${invalidNames[0]}" no tiene un formato válido.`
+          : `Estos archivos no tienen un formato válido: ${invalidNames.join(', ')}.`;
+      showDialogError(`${label} Usá JPG, PNG, WebP, AVIF, HEIC o GIF.`);
+    }
+
+    if (validFiles.length === 0) return;
+
+    const toUpload = validFiles.slice(0, remainingSlots);
+    if (validFiles.length > remainingSlots) {
+      showDialogError(`Podés subir hasta ${MAX_BIKE_IMAGES} imágenes por bicicleta.`);
+    }
+
+    await Promise.all(
+      toUpload.map(async (originalFile) => {
+        const file = await compressImageIfNeeded(originalFile);
+
+        if (file.size > MAX_SERVER_PAYLOAD_BYTES) {
+          showDialogError(
+            `La imagen "${originalFile.name}" supera el límite de 4,5 MB y no pudo comprimirse en este navegador. Convertila a JPG o PNG e intentá de nuevo.`,
+          );
+          return;
+        }
+
+        const tempId = crypto.randomUUID();
+        const objectUrl = URL.createObjectURL(file);
+        state.formImages.push({
+          id: tempId,
+          previewUrl: objectUrl,
+          uploading: true,
+        });
+        renderFormImages();
+
+        try {
+          const formData = new FormData();
+          formData.append('file', file);
+
+          const response = await fetch('/api/admin/bikes/images', {
+            method: 'POST',
+            body: formData,
+          });
+          if (handleUnauthorized(response.status)) return;
+
+          const data = (await response.json().catch(() => ({}))) as {
+            url?: string;
+            previewUrl?: string;
+          } & ApiErrorPayload;
+
+          if (!response.ok || !data.url) {
+            state.formImages = state.formImages.filter((entry) => entry.id !== tempId);
+            showDialogError(formatApiError(data, `No pudimos subir "${originalFile.name}".`));
+            return;
+          }
+
+          state.formImages = state.formImages.map((entry) =>
+            entry.id === tempId
+              ? {
+                  id: tempId,
+                  url: data.url,
+                  previewUrl: data.previewUrl || data.url || objectUrl,
+                  uploading: false,
+                }
+              : entry,
+          );
+        } catch {
+          state.formImages = state.formImages.filter((entry) => entry.id !== tempId);
+          showDialogError(`Error de conexión al subir "${originalFile.name}".`);
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+          renderFormImages();
+        }
+      }),
+    );
+  }
+
+  function openCreateDialog() {
+    if (!bikeDialog || !bikeForm) return;
+    bikeForm.reset();
+    if (bikeIdInput) bikeIdInput.value = '';
+    if (fieldIsActive) fieldIsActive.checked = true;
+    if (colorsList) colorsList.innerHTML = '';
+    state.formImages = [];
+    renderFormImages();
+    if (dialogEyebrow) dialogEyebrow.textContent = 'Nueva carga';
+    if (dialogTitle) dialogTitle.textContent = 'Nueva bicicleta';
+    if (dialogSubmitBtn) dialogSubmitBtn.textContent = 'Crear bicicleta';
+    if (dialogError) {
+      dialogError.textContent = '';
+      dialogError.hidden = true;
+    }
+    bikeDialog.showModal();
+    fieldBrand?.focus();
+  }
+
+  function openEditDialog(bike: AdminBike) {
+    if (!bikeDialog || !bikeForm) return;
+    bikeForm.reset();
+    if (bikeIdInput) bikeIdInput.value = bike.id;
+    if (fieldBrand) fieldBrand.value = bike.brand;
+    if (fieldModel) fieldModel.value = bike.model;
+    if (fieldCategory) fieldCategory.value = bike.category;
+    if (fieldWheelSize) fieldWheelSize.value = bike.wheelSize;
+    if (fieldSalePrice) fieldSalePrice.value = formatArsNumber(bike.salePrice);
+    if (fieldCostPrice) fieldCostPrice.value = formatArsNumber(bike.costPrice);
+    if (fieldFrameType) fieldFrameType.value = bike.frameType ?? '';
+    if (fieldFrameSize) fieldFrameSize.value = bike.frameSize ?? '';
+    if (fieldBrakeType) fieldBrakeType.value = bike.brakeType ?? '';
+    if (fieldHasGears) {
+      fieldHasGears.value = bike.hasGears === true ? 'true' : bike.hasGears === false ? 'false' : '';
+    }
+    if (fieldGearsBrand) fieldGearsBrand.value = bike.gearsBrand ?? '';
+    if (fieldGearsCount) fieldGearsCount.value = bike.gearsCount ?? '';
+    if (fieldWeightKg) fieldWeightKg.value = bike.weightKg != null ? String(bike.weightKg) : '';
+    if (fieldMaxWeightKg) fieldMaxWeightKg.value = bike.maxWeightKg != null ? String(bike.maxWeightKg) : '';
+    if (fieldDescription) fieldDescription.value = bike.description ?? '';
+    state.formImages = (bike.images ?? []).map((url, index) => ({
+      id: `${bike.id}-${index}-${url}`,
+      url,
+      previewUrl: bike.imagePreviews?.[index] || url,
+      uploading: false,
+    }));
+    renderFormImages();
+    if (fieldIsActive) fieldIsActive.checked = bike.isActive;
+
+    if (colorsList) {
+      colorsList.innerHTML = '';
+      for (const color of bike.colors ?? []) {
+        addColorRow({ name: color.name, hex: color.hex, stock: color.stock });
+      }
+    }
+
+    const num = formatBikeNumber(bike.bikeNumber);
+    if (dialogEyebrow) dialogEyebrow.textContent = num ? `Editando ${num}` : 'Editando bicicleta';
+    if (dialogTitle) dialogTitle.textContent = `${bike.brand} ${bike.model}`;
+    if (dialogSubmitBtn) dialogSubmitBtn.textContent = 'Guardar cambios';
+    if (dialogError) {
+      dialogError.textContent = '';
+      dialogError.hidden = true;
+    }
+
+    bikeDialog.showModal();
+    fieldBrand?.focus();
+  }
+
+  function openDeleteDialog(bike: AdminBike) {
+    if (!deleteDialog || !deleteDialogMessage) return;
+    state.deletingBike = bike;
+    const num = formatBikeNumber(bike.bikeNumber);
+    deleteDialogMessage.textContent = `¿Seguro que querés eliminar ${num ? `${num} · ` : ''}${bike.brand} ${bike.model} (Rodado ${bike.wheelSize})? Esta acción no se puede deshacer.`;
+    deleteDialog.showModal();
+  }
+
+  function renderBikes(data: PaginatedResponse) {
+    state.items = data.items;
+    const { page, totalItems, totalPages, hasNextPage, hasPreviousPage } = data.pagination;
+
+    if (summaryEl) {
+      summaryEl.textContent =
+        totalItems === 1 ? '1 bicicleta registrada' : `${totalItems} bicicletas registradas`;
+    }
+
+    if (paginationInfoEl) {
+      paginationInfoEl.textContent =
+        totalPages > 0 ? `Página ${page} de ${totalPages} · ${totalItems} en total` : 'Sin resultados';
+    }
+
+    if (prevPageBtn) prevPageBtn.disabled = !hasPreviousPage;
+    if (nextPageBtn) nextPageBtn.disabled = !hasNextPage;
+
+    if (!tbodyEl) return;
+
+    if (data.items.length === 0) {
+      tbodyEl.innerHTML = `
+        <tr>
+          <td colspan="8" class="px-4 py-12 text-center text-sm text-muted">
+            No encontramos bicicletas con esos filtros.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbodyEl.innerHTML = data.items
+      .map((bike) => {
+        const number = formatBikeNumber(bike.bikeNumber) ?? '—';
+        const category = CATEGORY_LABELS[bike.category]?.name ?? bike.category;
+        const salePrice = formatPrice(bike.salePrice) ?? '—';
+        const costPrice = formatPrice(bike.costPrice) ?? '—';
+        const totalStock = (bike.colors ?? []).reduce((acc, c) => acc + c.stock, 0);
+        const swatches = (bike.colors ?? [])
+          .slice(0, 4)
+          .map(
+            (c) =>
+              `<span class="inline-block size-3 rounded-full border border-ink/20" style="background-color:${escapeHtml(c.hex)}" title="${escapeHtml(c.name)} (${c.stock})"></span>`,
+          )
+          .join('');
+
+        return `
+          <tr class="transition-colors hover:bg-stone/40">
+            <td class="px-4 py-3.5 font-heading text-xs font-bold text-muted tabular-nums">${escapeHtml(number)}</td>
+            <td class="px-4 py-3.5">
+              <div class="font-medium text-ink">${escapeHtml(bike.brand)} ${escapeHtml(bike.model)}</div>
+              <div class="mt-0.5 text-xs text-muted">Rodado ${escapeHtml(bike.wheelSize)}${bike.frameSize ? ` · Talle ${escapeHtml(bike.frameSize)}` : ''}</div>
+            </td>
+            <td class="px-4 py-3.5 text-xs text-muted">${escapeHtml(category)}</td>
+            <td class="px-4 py-3.5 font-heading font-medium text-ink tabular-nums">${escapeHtml(salePrice)}</td>
+            <td class="px-4 py-3.5 text-xs text-muted tabular-nums">${escapeHtml(costPrice)}</td>
+            <td class="px-4 py-3.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium text-ink tabular-nums">${totalStock} u.</span>
+                <div class="flex items-center gap-1">${swatches}</div>
+              </div>
+            </td>
+            <td class="px-4 py-3.5">
+              <button
+                type="button"
+                data-action="toggle-active"
+                data-id="${escapeHtml(bike.id)}"
+                class="inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-1 text-xs font-medium transition-colors ${
+                  bike.isActive
+                    ? 'border-stock/35 bg-stock/10 text-ink hover:bg-stock/20'
+                    : 'border-hairline bg-stone text-muted hover:border-control'
+                }"
+              >
+                <span class="size-1.5 rounded-full ${bike.isActive ? 'bg-stock' : 'bg-muted/50'}"></span>
+                ${bike.isActive ? 'Activa' : 'Inactiva'}
+              </button>
+            </td>
+            <td class="px-4 py-3.5 text-right">
+              <div class="inline-flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  data-action="edit"
+                  data-id="${escapeHtml(bike.id)}"
+                  class="rounded-[4px] border border-control px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-ink/5"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  data-action="delete"
+                  data-id="${escapeHtml(bike.id)}"
+                  class="rounded-[4px] border border-red-800/30 px-2.5 py-1 text-xs font-medium text-red-900 transition-colors hover:border-red-800 hover:bg-red-900/5"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  async function loadBikes() {
+    const params = new URLSearchParams({
+      page: String(state.page),
+      pageSize: String(state.pageSize),
+      sort: state.sort,
+    });
+    if (state.q) params.set('q', state.q);
+    if (state.category) params.set('category', state.category);
+    if (state.isActive) params.set('isActive', state.isActive);
+
+    try {
+      const response = await fetch(`/api/admin/bikes?${params.toString()}`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (handleUnauthorized(response.status)) return;
+
+      const data = (await response.json()) as PaginatedResponse & ApiErrorPayload;
+      if (!response.ok) {
+        showToast(formatApiError(data, 'No pudimos cargar las bicicletas.'), 'error');
+        return;
+      }
+
+      renderBikes(data);
+    } catch {
+      showToast('Error de conexión al cargar las bicicletas.', 'error');
+    }
+  }
+
+  const arsFormatter = new Intl.NumberFormat('es-AR', {
+    maximumFractionDigits: 2,
+  });
+
+  function formatArsNumber(value: number | null): string {
+    return value == null ? '' : arsFormatter.format(value);
+  }
+
+  function formatArsInput(raw: string): string {
+    const cleaned = raw.replace(/[^\d,]/g, '');
+    if (!cleaned) return '';
+
+    const commaIndex = cleaned.indexOf(',');
+    const hasComma = commaIndex !== -1;
+    const rawInt = hasComma ? cleaned.slice(0, commaIndex) : cleaned;
+    const rawDec = hasComma ? cleaned.slice(commaIndex + 1).replace(/,/g, '').slice(0, 2) : '';
+
+    const normalizedInt = rawInt.replace(/^0+(?=\d)/, '') || (hasComma ? '0' : '');
+    const groupedInt = normalizedInt.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    return hasComma ? `${groupedInt},${rawDec}` : groupedInt;
+  }
+
+  function attachArsMask(input: HTMLInputElement | null) {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      const prevValue = input.value;
+      const cursor = input.selectionStart ?? prevValue.length;
+      const significantBeforeCursor = prevValue.slice(0, cursor).replace(/[^\d,]/g, '').length;
+
+      const formatted = formatArsInput(prevValue);
+      if (formatted === prevValue) return;
+
+      input.value = formatted;
+
+      let seen = 0;
+      let nextCursor = formatted.length;
+      for (let i = 0; i < formatted.length; i++) {
+        if (/[\d,]/.test(formatted[i])) {
+          seen += 1;
+        }
+        if (seen >= significantBeforeCursor) {
+          nextCursor = significantBeforeCursor === 0 ? 0 : i + 1;
+          break;
+        }
+      }
+      input.setSelectionRange(nextCursor, nextCursor);
+    });
+  }
+
+  function parseArsAmount(raw: string): number | null {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const normalized = trimmed.replace(/\./g, '').replace(',', '.');
+    const num = Number(normalized);
+    if (!Number.isFinite(num) || num < 0) return null;
+    return Math.round(num * 100) / 100;
+  }
+
+  function parseOptionalNumber(raw: string): number | null {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    return Number.isFinite(num) ? num : null;
+  }
+
+  function buildPayloadFromForm() {
+    const images = state.formImages
+      .filter((item): item is FormImageItem & { url: string } => !item.uploading && Boolean(item.url))
+      .map((item) => item.url);
+
+    const hasGearsValue = fieldHasGears?.value ?? '';
+    const hasGears = hasGearsValue === 'true' ? true : hasGearsValue === 'false' ? false : null;
+
+    return {
+      brand: fieldBrand?.value.trim() ?? '',
+      model: fieldModel?.value.trim() ?? '',
+      category: fieldCategory?.value ?? 'urban',
+      wheelSize: fieldWheelSize?.value ?? '29',
+      salePrice: parseArsAmount(fieldSalePrice?.value ?? ''),
+      costPrice: parseArsAmount(fieldCostPrice?.value ?? ''),
+      frameType: fieldFrameType?.value.trim() || null,
+      frameSize: fieldFrameSize?.value || null,
+      brakeType: fieldBrakeType?.value.trim() || null,
+      hasGears,
+      gearsBrand: fieldGearsBrand?.value.trim() || null,
+      gearsCount: fieldGearsCount?.value || null,
+      weightKg: parseOptionalNumber(fieldWeightKg?.value ?? ''),
+      maxWeightKg: parseOptionalNumber(fieldMaxWeightKg?.value ?? ''),
+      description: fieldDescription?.value.trim() || null,
+      images,
+      isActive: fieldIsActive?.checked ?? true,
+      colors: readColorsFromForm(),
+    };
+  }
+
+  // Event listeners
+  let searchTimer: number | null = null;
+  filterQ?.addEventListener('input', () => {
+    if (searchTimer) window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => {
+      state.q = filterQ.value.trim();
+      state.page = 1;
+      attachArsMask(fieldSalePrice);
+  attachArsMask(fieldCostPrice);
+
+  void loadBikes();
+    }, 250);
+  });
+
+  filterCategory?.addEventListener('change', () => {
+    state.category = filterCategory.value;
+    state.page = 1;
+    attachArsMask(fieldSalePrice);
+  attachArsMask(fieldCostPrice);
+
+  void loadBikes();
+  });
+
+  filterActive?.addEventListener('change', () => {
+    state.isActive = filterActive.value;
+    state.page = 1;
+    attachArsMask(fieldSalePrice);
+  attachArsMask(fieldCostPrice);
+
+  void loadBikes();
+  });
+
+  filterSort?.addEventListener('change', () => {
+    state.sort = filterSort.value;
+    state.page = 1;
+    attachArsMask(fieldSalePrice);
+  attachArsMask(fieldCostPrice);
+
+  void loadBikes();
+  });
+
+  prevPageBtn?.addEventListener('click', () => {
+    if (state.page <= 1) return;
+    state.page -= 1;
+    attachArsMask(fieldSalePrice);
+  attachArsMask(fieldCostPrice);
+
+  void loadBikes();
+  });
+
+  nextPageBtn?.addEventListener('click', () => {
+    state.page += 1;
+    attachArsMask(fieldSalePrice);
+  attachArsMask(fieldCostPrice);
+
+  void loadBikes();
+  });
+
+  newBikeBtn?.addEventListener('click', openCreateDialog);
+  addColorBtn?.addEventListener('click', () => addColorRow());
+  imageFileInput?.addEventListener('change', () => {
+    if (imageFileInput.files && imageFileInput.files.length > 0) {
+      void uploadSelectedFiles(imageFileInput.files);
+      imageFileInput.value = '';
+    }
+  });
+  dialogCloseBtn?.addEventListener('click', () => bikeDialog?.close());
+  dialogCancelBtn?.addEventListener('click', () => bikeDialog?.close());
+  deleteCancelBtn?.addEventListener('click', () => deleteDialog?.close());
+
+  tbodyEl?.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('button[data-action]');
+    if (!button) return;
+
+    const action = button.dataset.action;
+    const id = button.dataset.id;
+    const bike = state.items.find((item) => item.id === id);
+    if (!bike) return;
+
+    if (action === 'edit') {
+      openEditDialog(bike);
+      return;
+    }
+
+    if (action === 'delete') {
+      openDeleteDialog(bike);
+      return;
+    }
+
+    if (action === 'toggle-active') {
+      button.disabled = true;
+      try {
+        const response = await fetch(`/api/admin/bikes/${encodeURIComponent(bike.id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ isActive: !bike.isActive }),
+        });
+        if (handleUnauthorized(response.status)) return;
+
+        const data = (await response.json().catch(() => ({}))) as ApiErrorPayload;
+        if (!response.ok) {
+          showToast(formatApiError(data, 'No pudimos actualizar el estado.'), 'error');
+          return;
+        }
+
+        showToast(`${bike.brand} ${bike.model} marcada como ${!bike.isActive ? 'activa' : 'inactiva'}.`);
+        await loadBikes();
+      } catch {
+        showToast('Error de conexión al actualizar el estado.', 'error');
+      } finally {
+        button.disabled = false;
+      }
+    }
+  });
+
+  bikeForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (isUploadingImages()) return;
+    if (dialogError) {
+      dialogError.textContent = '';
+      dialogError.hidden = true;
+    }
+
+    const editingId = bikeIdInput?.value.trim() || '';
+    const payload = buildPayloadFromForm();
+
+    if (!payload.brand || !payload.model) {
+      if (dialogError) {
+        dialogError.textContent = 'Completá marca y modelo antes de guardar.';
+        dialogError.hidden = false;
+      }
+      return;
+    }
+
+    if (dialogSubmitBtn) {
+      dialogSubmitBtn.disabled = true;
+      dialogSubmitBtn.textContent = editingId ? 'Guardando…' : 'Creando…';
+    }
+
+    try {
+      const endpoint = editingId ? `/api/admin/bikes/${encodeURIComponent(editingId)}` : '/api/admin/bikes';
+      const method = editingId ? 'PATCH' : 'POST';
+
+      const response = await fetch(endpoint, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (handleUnauthorized(response.status)) return;
+
+      const data = (await response.json().catch(() => ({}))) as ApiErrorPayload;
+      if (!response.ok) {
+        if (dialogError) {
+          dialogError.textContent = formatApiError(data, 'No pudimos guardar la bicicleta.');
+          dialogError.hidden = false;
+        }
+        return;
+      }
+
+      bikeDialog?.close();
+      showToast(editingId ? 'Bicicleta actualizada correctamente.' : 'Bicicleta creada correctamente.');
+      await loadBikes();
+    } catch {
+      if (dialogError) {
+        dialogError.textContent = 'Error de conexión al guardar la bicicleta.';
+        dialogError.hidden = false;
+      }
+    } finally {
+      if (dialogSubmitBtn) {
+        dialogSubmitBtn.disabled = false;
+        dialogSubmitBtn.textContent = editingId ? 'Guardar cambios' : 'Crear bicicleta';
+      }
+    }
+  });
+
+  deleteConfirmBtn?.addEventListener('click', async () => {
+    const bike = state.deletingBike;
+    if (!bike) return;
+
+    deleteConfirmBtn.disabled = true;
+    deleteConfirmBtn.textContent = 'Eliminando…';
+
+    try {
+      const response = await fetch(`/api/admin/bikes/${encodeURIComponent(bike.id)}`, {
+        method: 'DELETE',
+      });
+      if (handleUnauthorized(response.status)) return;
+
+      const data = (await response.json().catch(() => ({}))) as ApiErrorPayload;
+      if (!response.ok) {
+        showToast(formatApiError(data, 'No pudimos eliminar la bicicleta.'), 'error');
+        return;
+      }
+
+      deleteDialog?.close();
+      state.deletingBike = null;
+      showToast(`Eliminaste ${bike.brand} ${bike.model}.`);
+      await loadBikes();
+    } catch {
+      showToast('Error de conexión al eliminar la bicicleta.', 'error');
+    } finally {
+      deleteConfirmBtn.disabled = false;
+      deleteConfirmBtn.textContent = 'Eliminar';
+    }
+  });
+
+  logoutBtn?.addEventListener('click', async () => {
+    logoutBtn.disabled = true;
+    logoutBtn.textContent = 'Saliendo…';
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } finally {
+      window.location.assign('/acceso');
+    }
+  });
+
+  attachArsMask(fieldSalePrice);
+  attachArsMask(fieldCostPrice);
+
+  void loadBikes();
+</script>

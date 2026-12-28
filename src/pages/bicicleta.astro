@@ -210,8 +210,9 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
   import { getBikeBySlug, getBikes } from '@/services/bikes';
   import type { Bike, Category } from '@/schemas/bikes';
   import { describeApiError } from '@/lib/apiError';
-  import { CATEGORY_LABELS, bikeHref, bikeImages, bikeName, bikeSpecRows, formatBikeNumber, formatPrice } from '@/lib/bikeFormat';
+  import { CATEGORY_LABELS, bikeHref, bikeImages, bikeName, bikeSpecRows, formatBikeNumber, formatPublicPrice } from '@/lib/bikeFormat';
   import { loadCachedBikeImage } from '@/lib/imageCache';
+  import { buildBikeInquiryUrl } from '@/lib/whatsapp';
 
   const ART: Record<Category, string> = { mountain: 'mtb', urban: 'urbana', beach: 'urbana', foldable: 'urbana', kids: 'urbana' };
   const OTHERS = 4;
@@ -260,7 +261,7 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
     fill('category', labels.name);
     fill('label', labels.label);
     fill('description', bike.description);
-    fill('price', formatPrice(bike.salePrice) ?? 'Precio a consultar');
+    fill('price', formatPublicPrice(bike.salePrice));
     root.querySelectorAll<HTMLElement>('[data-crumb]').forEach((el) => (el.hidden = false));
 
     const media = $<HTMLElement>('[data-f="media"]');
@@ -331,7 +332,11 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
         return li;
       })
     );
-    $('[data-f="ask"]').setAttribute('aria-label', `Consultar por ${name}`);
+    const mainAskBtn = $<HTMLButtonElement>('[data-f="ask"]');
+    mainAskBtn.setAttribute('aria-label', `Consultar por ${name}`);
+    mainAskBtn.onclick = () => {
+      window.open(buildBikeInquiryUrl(name, bike.bikeNumber), '_blank', 'noopener,noreferrer');
+    };
 
     $<HTMLElement>('[data-f="specs"]').replaceChildren(
       ...bikeSpecRows(bike).map(([label, value]) => {
@@ -374,9 +379,12 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
     const link = slot<HTMLAnchorElement>('name');
     link.textContent = name;
     link.href = href;
-    slot('price').textContent = formatPrice(bike.salePrice) ?? 'Precio a consultar';
+    slot('price').textContent = formatPublicPrice(bike.salePrice);
     card.querySelectorAll<HTMLButtonElement>('[data-slot="ask"], [data-slot="ask-mobile"]').forEach((btn) => {
       btn.setAttribute('aria-label', `Consultar por ${name}`);
+      btn.addEventListener('click', () => {
+        window.open(buildBikeInquiryUrl(name, bike.bikeNumber), '_blank', 'noopener,noreferrer');
+      });
     });
     card.querySelectorAll<HTMLAnchorElement>('[data-slot="detail"], [data-slot="detail-mobile"]').forEach((detail) => {
       detail.href = href;

@@ -4,6 +4,11 @@ import BikeScrollSequence from '@/components/BikeScrollSequence.astro';
 import Logo from '@/components/Logo.astro';
 import flecha from '@/assets/icons/flecha-derecha.svg';
 import flechaLight from '@/assets/icons/flecha-derecha-light.svg';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+
+const customOrderHref = buildWhatsAppUrl(
+  'Hola Casa Maturo! Quería consultar por un pedido personalizado de bicicleta.',
+);
 ---
 
 <!-- 01 · Inicio → 02 · Giro visual: the hero stays pinned while the bike turns to face you;
@@ -22,8 +27,6 @@ import flechaLight from '@/assets/icons/flecha-derecha-light.svg';
 
     <!-- Hero -->
     <div class="hero-body relative flex min-h-0 flex-1 flex-col items-start gap-3 px-6 pt-9 md:gap-[26px] md:px-16 md:pt-11">
-      <p class="text-[11px] leading-4 md:text-xs md:leading-normal">MENOS VUELTAS. MÁS CAMINO.</p>
-
       <h1 class="hero-title font-heading leading-none font-bold tracking-[-0.05em]">
         Tu próxima<br />gran vuelta.
       </h1>
@@ -41,11 +44,21 @@ import flechaLight from '@/assets/icons/flecha-derecha-light.svg';
         <Image src={flechaLight} alt="" class="size-6 transition-transform group-hover:translate-x-1" />
       </a>
 
-      <!-- Notas de la bicicleta (desktop) -->
-      <div class="pointer-events-none absolute top-[54px] right-16 hidden flex-col items-start gap-1 leading-normal whitespace-nowrap md:flex">
-        <p class="text-xs">GRAVEL</p>
-        <p class="text-[13px]">Fuera de la rutina.</p>
+      <div class="flex flex-col items-start gap-2.5 pt-1">
+        <p class="text-xs leading-relaxed text-muted md:text-[13px]">
+          ¿Buscás un pedido personalizado? Escribinos por WhatsApp.
+        </p>
+        <a
+          href={customOrderHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex h-10 items-center justify-center rounded-[4px] border border-control bg-ivory/70 px-5 text-sm font-medium text-ink backdrop-blur-xs transition-colors hover:border-ink hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          Consultar
+        </a>
       </div>
+
+      <!-- Notas de la bicicleta (desktop) -->
       <p class="pointer-events-none mt-auto hidden pb-6 text-[11px] leading-normal whitespace-pre md:block">
         {'01 / 03     EXPLORÁ SIN LÍMITES'}
       </p>
@@ -53,10 +66,6 @@ import flechaLight from '@/assets/icons/flecha-derecha-light.svg';
       <!-- Notas de la bicicleta (mobile): right under the bike (positioned in the style block) -->
       <div class="bike-notes absolute right-6 left-6 flex items-end justify-between md:hidden">
         <p class="text-[10px] leading-[15px] whitespace-pre">{'01 / 03     EXPLORÁ SIN LÍMITES'}</p>
-        <div class="flex flex-col items-end gap-0.5 leading-normal whitespace-nowrap">
-          <p class="text-xs">GRAVEL</p>
-          <p class="text-[13px]">Fuera de la rutina.</p>
-        </div>
       </div>
     </div>
 
