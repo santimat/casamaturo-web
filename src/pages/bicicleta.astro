@@ -62,7 +62,29 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
       <section class="grid grid-cols-1 gap-8 px-6 pb-8 md:px-16 lg:grid-cols-[minmax(0,752px)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:pt-2 lg:pb-16" aria-labelledby="bici-nombre">
         <!-- Columna izquierda: imagen y galería -->
         <figure class="flex flex-col gap-2 md:gap-3.5">
-          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[4px] bg-studio" data-f="media"></div>
+          <div class="relative aspect-[4/3] touch-pan-y overflow-hidden rounded-[4px] bg-studio select-none" data-f="media-wrap">
+            <div class="relative grid size-full place-items-center" data-f="media"></div>
+            <button
+              type="button"
+              data-f="prev"
+              aria-label="Foto anterior"
+              class="absolute top-1/2 left-3 z-10 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-ivory/85 text-ink shadow-sm backdrop-blur-xs transition-colors hover:border-ink hover:bg-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-f="next"
+              aria-label="Foto siguiente"
+              class="absolute top-1/2 right-3 z-10 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-ivory/85 text-ink shadow-sm backdrop-blur-xs transition-colors hover:border-ink hover:bg-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
           <div class="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="group" aria-label="Fotos de la bicicleta" data-f="thumbs" hidden></div>
           <figcaption class="flex items-center justify-between gap-4 text-xs leading-[18px] md:items-start md:text-[13px] md:leading-6">
             <span><span data-f="name"></span> · <span data-f="media-caption">Vista lateral</span></span>
@@ -264,10 +286,18 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
     fill('price', formatPublicPrice(bike.salePrice));
     root.querySelectorAll<HTMLElement>('[data-crumb]').forEach((el) => (el.hidden = false));
 
+    const mediaWrap = $<HTMLElement>('[data-f="media-wrap"]');
     const media = $<HTMLElement>('[data-f="media"]');
+    const prevBtn = $<HTMLButtonElement>('[data-f="prev"]');
+    const nextBtn = $<HTMLButtonElement>('[data-f="next"]');
     const thumbs = $<HTMLElement>('[data-f="thumbs"]');
     const artTemplate = $<HTMLTemplateElement>(`[data-art="${ART[bike.category]}"]`);
     const images = bikeImages(bike);
+    const hasMultiple = images.length > 1;
+    let currentIndex = 0;
+
+    prevBtn.classList.toggle('md:flex', hasMultiple);
+    nextBtn.classList.toggle('md:flex', hasMultiple);
 
     const showIllustration = () => {
       media.replaceChildren(artTemplate.content.cloneNode(true));
@@ -277,9 +307,11 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
     };
 
     const showPhoto = (index: number) => {
+      currentIndex = index;
       const url = images[index];
       const img = document.createElement('img');
       img.alt = images.length > 1 ? `${name} — foto ${index + 1} de ${images.length}` : name;
+      img.draggable = false;
       if (index === 0) img.fetchPriority = 'high';
       img.decoding = 'async';
       img.className = 'absolute inset-0 size-full object-cover';
@@ -289,12 +321,46 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
       media.replaceChildren(img);
       fill('media-caption', images.length > 1 ? `Foto ${index + 1} de ${images.length}` : 'Foto del producto');
       thumbs.querySelectorAll<HTMLButtonElement>('button').forEach((btn, i) => {
-        btn.setAttribute('aria-pressed', String(i === index));
+        const active = i === index;
+        btn.setAttribute('aria-pressed', String(active));
+        if (active) {
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }
       });
     };
 
+    const stepPhoto = (delta: number) => {
+      if (!hasMultiple) return;
+      const nextIndex = (currentIndex + delta + images.length) % images.length;
+      showPhoto(nextIndex);
+    };
+
+    prevBtn.onclick = () => stepPhoto(-1);
+    nextBtn.onclick = () => stepPhoto(1);
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let trackingTouch = false;
+
+    mediaWrap.ontouchstart = (event) => {
+      if (!hasMultiple || event.touches.length !== 1) return;
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+      trackingTouch = true;
+    };
+
+    mediaWrap.ontouchend = (event) => {
+      if (!trackingTouch || !hasMultiple || event.changedTouches.length === 0) return;
+      trackingTouch = false;
+      const dx = event.changedTouches[0].clientX - touchStartX;
+      const dy = event.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+        stepPhoto(dx < 0 ? 1 : -1);
+      }
+    };
+
     thumbs.replaceChildren();
-    thumbs.hidden = images.length <= 1;
+    thumbs.hidden = !hasMultiple;
     if (images.length > 0) {
       if (images.length > 1) {
         thumbs.append(
