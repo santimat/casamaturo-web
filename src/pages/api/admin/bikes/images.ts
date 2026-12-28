@@ -43,16 +43,23 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return Response.json({ message: 'La imagen supera el límite de 15 MB.' }, { status: 400 });
   }
 
+  const optimized = formData.get('optimized') === 'true';
+
   let apiResponse: Response;
   try {
     const buffer = await file.arrayBuffer();
+    const headers: Record<string, string> = {
+      'Content-Type': file.type,
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+    if (optimized && file.type.toLowerCase() === 'image/webp') {
+      headers['X-Image-Optimized'] = 'true';
+    }
+
     apiResponse = await fetch(`${getApiBaseUrl()}/admin/bikes/images`, {
       method: 'POST',
-      headers: {
-        'Content-Type': file.type,
-        Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
+      headers,
       body: buffer,
       signal: AbortSignal.timeout(30_000),
     });

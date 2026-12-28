@@ -971,8 +971,8 @@ export const prerender = false;
     });
   }
 
-  async function compressImageIfNeeded(file: File): Promise<File> {
-    if (file.size <= CLIENT_COMPRESS_THRESHOLD_BYTES) return file;
+  async function compressImageIfNeeded(file: File): Promise<{ file: File; optimized: boolean }> {
+    if (file.size <= CLIENT_COMPRESS_THRESHOLD_BYTES) return { file, optimized: false };
 
     let bitmap: ImageBitmap | null = null;
     try {
@@ -985,7 +985,7 @@ export const prerender = false;
       canvas.width = targetWidth;
       canvas.height = targetHeight;
       const ctx = canvas.getContext('2d');
-      if (!ctx) return file;
+      if (!ctx) return { file, optimized: false };
 
       ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
 
@@ -999,12 +999,15 @@ export const prerender = false;
         outputExt = 'jpg';
       }
 
-      if (!blob || blob.size >= file.size) return file;
+      if (!blob || blob.size >= file.size) return { file, optimized: false };
 
       const baseName = file.name.replace(/\.[^.]+$/, '') || 'imagen';
-      return new File([blob], `${baseName}.${outputExt}`, { type: outputType });
+      return {
+        file: new File([blob], `${baseName}.${outputExt}`, { type: outputType }),
+        optimized: outputType === 'image/webp',
+      };
     } catch {
-      return file;
+      return { file, optimized: false };
     } finally {
       bitmap?.close();
     }
@@ -1043,7 +1046,7 @@ export const prerender = false;
 
     await Promise.all(
       toUpload.map(async (originalFile) => {
-        const file = await compressImageIfNeeded(originalFile);
+        const { file, optimized } = await compressImageIfNeeded(originalFile);
 
         if (file.size > MAX_SERVER_PAYLOAD_BYTES) {
           showDialogError(
@@ -1064,6 +1067,7 @@ export const prerender = false;
         try {
           const formData = new FormData();
           formData.append('file', file);
+          formData.append('optimized', String(optimized));
 
           const response = await fetch('/api/admin/bikes/images', {
             method: 'POST',
