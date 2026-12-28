@@ -302,7 +302,12 @@ const pill =
           lista.replaceChildren();
           resultados.textContent = '';
         }
-        showState(message, { retry: true });
+        const hasFilters = Boolean(q.value.trim() || category || frameSize.value);
+        const errorText =
+          (kind === 'request' || kind === 'filters') && !hasFilters
+            ? 'No pudimos obtener las bicicletas en este momento. Intentá de nuevo.'
+            : message;
+        showState(errorText, { retry: true });
       } finally {
         if (!signal.aborted) {
           lista.setAttribute('aria-busy', 'false');
