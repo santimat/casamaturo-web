@@ -1,17 +1,17 @@
-import { z } from 'zod';
-import { api } from '@/lib/configAxios';
+import { api } from '@/lib/apiClient';
 import { InvalidResponseError } from '@/lib/apiError';
 import {
-  BikeFilterOptionsSchema,
-  BikeFiltersSchema,
-  BikeSchema,
-  BikeSlugSchema,
-  PaginationSchema,
+  parseBike,
+  parseBikeFilterOptions,
+  parseBikeFilters,
+  parseBikesEnvelope,
+  parseBikeSlug,
   type Bike,
   type BikeFilterOptions,
   type BikeFilters,
   type BikeFiltersInput,
   type BikesResponse,
+  type ParseResult,
 } from '@/schemas/bikes';
 
 const CACHE_PREFIX = 'cm:bikes-api:v1:';
@@ -68,45 +68,39 @@ function bikesCacheKey(params: BikeFilters): string {
   return `list:${JSON.stringify(entries)}`;
 }
 
-// The envelope is checked strictly; each bike is checked on its own (see getBikes)
-const BikesEnvelopeSchema = z.object({
-  items: z.array(z.unknown()),
-  pagination: PaginationSchema,
-});
-
 /** Parses a response, turning a shape mismatch into an InvalidResponseError */
-function parseResponse<T extends z.ZodType>(schema: T, data: unknown, endpoint: string): z.output<T> {
-  const result = schema.safeParse(data);
-  if (!result.success) throw new InvalidResponseError(endpoint, result.error);
+function parseResponse<T>(parser: (data: unknown) => ParseResult<T>, data: unknown, endpoint: string): T {
+  const result = parser(data);
+  if (!result.ok) throw new InvalidResponseError(endpoint, result.error);
   return result.data;
 }
 
 /**
  * GET /bikes: one page of active bikes. Filters are validated (and cleaned: empty values are
- * dropped) with zod before the request; an invalid filter throws a ZodError.
- * A bike that doesn't match the schema is skipped (and logged) instead of failing the whole page;
- * `skipped` says how many were left out.
+ * dropped) before the request; an invalid filter throws a FilterValidationError.
+ * A bike that doesn't match the expected shape is skipped (and logged) instead of failing the
+ * whole page; `skipped` says how many were left out.
  */
 export async function getBikes(
   filters: BikeFiltersInput = {},
   signal?: AbortSignal
 ): Promise<BikesResponse & { skipped: number }> {
-  const params = BikeFiltersSchema.parse(filters);
+  const params = parseBikeFilters(filters);
   const cacheKey = bikesCacheKey(params);
   const cached = readCache<BikesResponse & { skipped: number }>(cacheKey);
   if (cached) return cached;
 
-  const { data } = await api.get('/bikes', { params, signal });
-  const { items, pagination } = parseResponse(BikesEnvelopeSchema, data, '/bikes');
+  const { data } = await api.get('/bikes', { params: params as Record<string, unknown>, signal });
+  const { items, pagination } = parseResponse(parseBikesEnvelope, data, '/bikes');
 
   const bikes: Bike[] = [];
   items.forEach((item, index) => {
-    const result = BikeSchema.safeParse(item);
-    if (result.success) {
+    const result = parseBike(item);
+    if (result.ok) {
       bikes.push(result.data);
     } else {
       const id = (item as { id?: unknown } | null)?.id ?? `#${index}`;
-      console.warn(`Bici ${String(id)} omitida: no coincide con el schema.`, z.prettifyError(result.error));
+      console.warn(`Bici ${String(id)} omitida: no coincide con el schema.`, result.error);
     }
   });
 
@@ -134,10 +128,10 @@ export async function getAllBikes(
 
 /**
  * One bike by its slug, or null when no active bike has it. The API has no detail endpoint, so
- * this walks GET /bikes (50 per page) until it finds it. An invalid slug throws a ZodError.
+ * this walks GET /bikes (50 per page) until it finds it. An invalid slug throws a FilterValidationError.
  */
 export async function getBikeBySlug(slug: string, signal?: AbortSignal): Promise<Bike | null> {
-  const wanted = BikeSlugSchema.parse(slug);
+  const wanted = parseBikeSlug(slug);
   const cached = readCache<Bike>(`slug:${wanted}`);
   if (cached) return cached;
 
@@ -149,13 +143,28 @@ export async function getBikeBySlug(slug: string, signal?: AbortSignal): Promise
   }
 }
 
+/**
+ * Returns the full list of active bikes if it's already cached from a full-page fetch
+ * (e.g. `getBikeBySlug` walking pageSize=50), so callers like "Otras bicicletas" avoid
+ * making redundant API requests on the same page load.
+ */
+export function getCachedFullBikeList(): Bike[] | null {
+  const full = readCache<BikesResponse & { skipped: number }>(bikesCacheKey({ page: 1, pageSize: 50 }));
+  if (full && !full.pagination.hasNextPage) return full.items;
+  const catalogPage1 = readCache<BikesResponse & { skipped: number }>(
+    bikesCacheKey({ page: 1, pageSize: 12, sort: 'newest' })
+  );
+  if (catalogPage1 && !catalogPage1.pagination.hasNextPage) return catalogPage1.items;
+  return null;
+}
+
 /** GET /bikes/filters: the filter values that exist in the active catalog */
 export async function getBikeFilterOptions(signal?: AbortSignal): Promise<BikeFilterOptions> {
   const cached = readCache<BikeFilterOptions>('filters');
   if (cached) return cached;
 
   const { data } = await api.get('/bikes/filters', { signal });
-  const parsed = parseResponse(BikeFilterOptionsSchema, data, '/bikes/filters');
+  const parsed = parseResponse(parseBikeFilterOptions, data, '/bikes/filters');
   writeCache('filters', parsed, FILTERS_CACHE_TTL_MS);
   return parsed;
 }

@@ -22,6 +22,12 @@ interface Props {
   crossfadeRatio?: number;
   /** Fraction (0–0.5) of the pinned scroll that holds the last frame before the track releases */
   hold?: number;
+  /** Number of frames ahead of the current scroll position to buffer on demand */
+  lookahead?: number;
+  /** Maximum number of frame fetches/decodes running concurrently */
+  concurrency?: number;
+  /** Maximum number of evenly spaced frames to sample from the source sequence (preserves first & last) */
+  maxFrames?: number;
 }
 
 const {
@@ -33,6 +39,9 @@ const {
   frontAnchorId,
   crossfadeRatio = 0,
   hold = 0.1,
+  lookahead = 8,
+  concurrency = 4,
+  maxFrames = 30,
 } = Astro.props;
 
 // Automatically discovers and naturally sorts all frames in src/assets/scroll/
@@ -45,8 +54,18 @@ const sortedEntries = Object.entries(modules).sort(([a], [b]) =>
   a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 );
 
+// Sample evenly across the sequence while always keeping the exact first (side) and last (front) frames
+const targetCount = Math.max(2, Math.round(maxFrames));
+const selectedEntries =
+  sortedEntries.length > targetCount
+    ? Array.from({ length: targetCount }, (_, i) => {
+        const index = Math.round((i * (sortedEntries.length - 1)) / (targetCount - 1));
+        return sortedEntries[index];
+      })
+    : sortedEntries;
+
 // Scroll progress (0–1) of the pinned range at which the last frame (front view) is reached
-const frontStart = sortedEntries.length > 1 ? 1 - Math.max(0, Math.min(0.5, hold)) : 0;
+const frontStart = selectedEntries.length > 1 ? 1 - Math.max(0, Math.min(0.5, hold)) : 0;
 
 // In dev, /_image URLs don't change when a source file is replaced, and they're served with a
 // one-year cache, so browsers keep showing old frames. Append a version from the file's mtime+size.
@@ -75,7 +94,7 @@ const encode = async (src: ImageMetadata, size: number, path: string) => {
 };
 
 const frames = await Promise.all(
-  sortedEntries.map(async ([path, mod]) => ({
+  selectedEntries.map(async ([path, mod]) => ({
     lg: await encode(mod.default, width, path),
     sm: await encode(mod.default, smallWidth, path),
   }))
@@ -92,6 +111,8 @@ const first = frames[0];
   data-small-width={smallWidth}
   data-front-start={frontStart}
   data-crossfade={Math.max(0, Math.min(1, crossfadeRatio))}
+  data-lookahead={Math.max(1, Math.round(lookahead))}
+  data-concurrency={Math.max(1, Math.round(concurrency))}
   data-bike-front="false"
   aria-label={alt}
 >
@@ -140,21 +161,44 @@ const first = frames[0];
 <script>
   type Drawable = ImageBitmap | HTMLImageElement;
 
+  const isAbortError = (error: unknown) =>
+    error instanceof DOMException && error.name === 'AbortError';
 
-  async function decode(src: string): Promise<Drawable> {
+  async function decode(src: string, signal: AbortSignal): Promise<Drawable> {
+    const response = await fetch(src, { signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const blob = await response.blob();
+    if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+
+    // An ImageBitmap stays decoded in memory, so drawing it never waits on the decoder
+    if ('createImageBitmap' in window) {
+      try {
+        const bitmap = await createImageBitmap(blob);
+        if (signal.aborted) {
+          bitmap.close();
+          throw new DOMException('Aborted', 'AbortError');
+        }
+        return bitmap;
+      } catch (error) {
+        if (isAbortError(error)) throw error;
+        /* fall back to the decoded <img> below */
+      }
+    }
+
     const img = new Image();
     img.decoding = 'async';
     img.src = src;
     await img.decode();
-    // An ImageBitmap stays decoded in memory, so drawing it never waits on the decoder
-    if ('createImageBitmap' in window) {
-      try {
-        return await createImageBitmap(img);
-      } catch {
-        /* fall back to the decoded <img> */
-      }
-    }
+    if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
     return img;
+  }
+
+  function samePathname(a: string, b: string): boolean {
+    try {
+      return new URL(a, window.location.href).pathname === new URL(b, window.location.href).pathname;
+    } catch {
+      return a === b;
+    }
   }
 
   function setup(track: HTMLElement) {
@@ -170,12 +214,20 @@ const first = frames[0];
 
     const frontStart = Number(track.dataset.frontStart) || 1;
     const crossfade = Number(track.dataset.crossfade) || 0;
+    const lookahead = Math.max(1, Number(track.dataset.lookahead) || 8);
+    const concurrency = Math.max(1, Number(track.dataset.concurrency) || 4);
     const last = sources.length - 1;
     const frames: (Drawable | null)[] = sources.map(() => null);
+    const state: (0 | 1 | 2)[] = sources.map(() => 0); // 0 pending, 1 loading, 2 done/failed
+    const inFlight = new Map<number, AbortController>();
 
     let rafId = 0;
     let drawnKey = '';
     let shown = false;
+    let visible = false;
+    let warmed = false;
+    let activeWorkers = 0;
+    let posterBitmapRequested = false;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -185,6 +237,33 @@ const first = frames[0];
         drawnKey = '';
       }
     };
+
+    // Reuse the already-fetched poster for frame 0 when it matches the selected size
+    const seedPosterFrame = () => {
+      if (!poster || frames[0] || !poster.complete || poster.naturalWidth === 0) return;
+      const loadedSrc = poster.currentSrc || poster.src;
+      if (!loadedSrc || !samePathname(loadedSrc, sources[0])) return;
+      frames[0] = poster;
+      state[0] = 2;
+    };
+
+    const upgradePosterFrame = () => {
+      if (posterBitmapRequested || !poster || frames[0] !== poster || !('createImageBitmap' in window)) return;
+      posterBitmapRequested = true;
+      createImageBitmap(poster)
+        .then((bitmap) => {
+          if (frames[0] === poster) frames[0] = bitmap;
+          else bitmap.close();
+        })
+        .catch(() => {
+          /* keep HTMLImageElement fallback */
+        });
+    };
+
+    seedPosterFrame();
+    if (poster && !frames[0]) {
+      poster.addEventListener('load', seedPosterFrame, { once: true });
+    }
 
     // Closest decoded frame to i, so scrolling before everything has loaded still shows a bike
     const nearestReady = (i: number) => {
@@ -201,6 +280,65 @@ const first = frames[0];
       const scrollable = rect.height - window.innerHeight;
       const progress = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
       return Math.min(1, progress / frontStart) * last;
+    };
+
+    let lastPosition = currentPosition();
+    let lastScrollTime = performance.now();
+    let scrollFps = 0;
+    let fastScroll = false;
+    const startedMidScroll = Math.round(lastPosition) > 1;
+    let direction: 1 | -1 = Math.round(lastPosition) >= last ? -1 : 1;
+
+    // On-demand window: current frame + `lookahead` frames ahead in scroll direction.
+    // While resting at frame 0 before window.load idle warmup, fetches nothing extra.
+    // During fast scrolling, prioritizes even steps (+2, +4, …) first so motion stays continuous
+    // before backfilling odd in-between frames (+1, +3, …).
+    const getDemandIndices = (position: number, dir: 1 | -1, prioritizeStride = fastScroll): number[] => {
+      const target = crossfade > 0 ? Math.floor(position) : Math.round(position);
+
+      if (!shown && position <= 0) {
+        if (!warmed) return [];
+        const warmup: number[] = [];
+        const warmupCount = Math.min(2, lookahead, last);
+        for (let step = 1; step <= warmupCount; step++) {
+          warmup.push(step);
+        }
+        return warmup;
+      }
+
+      const indices: number[] = [];
+      const push = (i: number) => {
+        if (i < 0 || i > last) return;
+        if (i === 0 && !shown && !frames[0]) return;
+        if (!indices.includes(i)) indices.push(i);
+      };
+
+      const pushSteps = (stepDir: 1 | -1) => {
+        if (prioritizeStride && lookahead >= 4) {
+          for (let step = 2; step <= lookahead; step += 2) {
+            push(target + stepDir * step);
+          }
+          for (let step = 1; step <= lookahead; step += 2) {
+            push(target + stepDir * step);
+          }
+        } else {
+          for (let step = 1; step <= lookahead; step++) {
+            push(target + stepDir * step);
+          }
+        }
+      };
+
+      push(target);
+      if (crossfade > 0) push(Math.min(last, target + 1));
+
+      pushSteps(dir);
+
+      // At the end of the track (e.g. #giro or entering from below), buffer backward
+      if (target === last && dir === 1) {
+        pushSteps(-1);
+      }
+
+      return indices;
     };
 
     const draw = () => {
@@ -222,12 +360,20 @@ const first = frames[0];
         base = next = Math.round(position);
       }
       const target = base;
+
+      if (!shown && target === 0) return;
+
       base = nearestReady(base);
       if (!shown) {
-        // Page reloaded mid-scroll: don't flash the side-view poster or a far-off angle;
-        // wait (briefly, it's loaded first) for the frame that matches the scroll position
-        if (target > 1) poster?.classList.add('invisible');
-        if (base < 0 || Math.abs(base - target) > 2) return;
+        if (startedMidScroll) {
+          // Page reloaded mid-scroll: don't flash the side-view poster or a far-off angle;
+          // wait (briefly, it's loaded first) for the frame that matches the scroll position
+          poster?.classList.add('invisible');
+          if (base < 0 || Math.abs(base - target) > 2) return;
+        } else if (base <= 0) {
+          // Started at frame 0: keep showing the poster until a rotated frame is ready
+          return;
+        }
       }
       if (base < 0) return;
       if (!frames[next] || next === base) mix = 0;
@@ -250,6 +396,7 @@ const first = frames[0];
         shown = true;
         canvas.classList.remove('invisible');
         poster?.classList.add('invisible');
+        upgradePosterFrame();
       }
     };
 
@@ -257,42 +404,115 @@ const first = frames[0];
       if (!rafId) rafId = window.requestAnimationFrame(draw);
     };
 
-    // Load the frame for the current scroll position first, then outward from wherever the user
-    // is, a few at a time (so a reload mid-scroll, or a late scroll restore, shows the right angle)
-    const state: (0 | 1 | 2)[] = sources.map(() => 0); // 0 pending, 1 loading, 2 done
-    const nextToLoad = () => {
-      const at = Math.round(currentPosition());
-      for (let d = 0; d <= last; d++) {
-        if (state[at - d] === 0) return at - d;
-        if (state[at + d] === 0) return at + d;
+    const nextToLoad = (pos = currentPosition()) => {
+      const indices = getDemandIndices(pos, direction, fastScroll);
+      for (const i of indices) {
+        if (state[i] === 0) return i;
       }
       return -1;
     };
-    const worker = async () => {
-      for (let i = nextToLoad(); i >= 0; i = nextToLoad()) {
-        state[i] = 1;
-        try {
-          frames[i] = await decode(sources[i]);
-          schedule();
-        } catch {
-          /* a missing frame falls back to its nearest neighbour */
+
+    const worker = async (initialPos?: number) => {
+      activeWorkers++;
+      try {
+        for (let i = nextToLoad(initialPos); i >= 0; i = nextToLoad()) {
+          if (!visible) break;
+          state[i] = 1;
+          const ac = new AbortController();
+          inFlight.set(i, ac);
+          try {
+            const drawable = await decode(sources[i], ac.signal);
+            if (inFlight.get(i) === ac) {
+              frames[i] = drawable;
+              state[i] = 2;
+              schedule();
+            } else if ('close' in drawable) {
+              drawable.close();
+            }
+          } catch (error) {
+            if (inFlight.get(i) === ac) {
+              if (ac.signal.aborted || isAbortError(error)) {
+                state[i] = 0;
+              } else {
+                /* a missing frame falls back to its nearest neighbour */
+                state[i] = 2;
+              }
+            }
+          } finally {
+            if (inFlight.get(i) === ac) inFlight.delete(i);
+          }
         }
-        state[i] = 2;
+      } finally {
+        activeWorkers--;
       }
     };
-    for (let w = 0; w < 4; w++) worker();
+
+    const pump = (pos = currentPosition()) => {
+      if (!visible) return;
+      while (activeWorkers < concurrency && nextToLoad(pos) >= 0) {
+        worker(pos);
+      }
+    };
+
+    const abortInFlight = () => {
+      for (const [i, ac] of inFlight) {
+        ac.abort();
+        if (state[i] === 1) state[i] = 0;
+      }
+      inFlight.clear();
+    };
+
+    const onScroll = () => {
+      const now = performance.now();
+      const pos = currentPosition();
+      const delta = pos - lastPosition;
+      const dt = Math.max(1, now - lastScrollTime);
+
+      if (delta > 0) direction = 1;
+      else if (delta < 0) direction = -1;
+
+      const instantFps = (Math.abs(delta) / dt) * 1000;
+      scrollFps = dt > 180 ? instantFps : scrollFps * 0.5 + instantFps * 0.5;
+      fastScroll = Math.abs(delta) >= 2.5 || scrollFps > 28;
+
+      lastPosition = pos;
+      lastScrollTime = now;
+      pump(pos);
+      schedule();
+    };
+
+    // Pre-warm frames 2 & 3 only after the page has finished loading and is idle
+    const scheduleWarmup = () => {
+      const trigger = () => {
+        if (warmed) return;
+        warmed = true;
+        if (visible) pump();
+      };
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(trigger, { timeout: 1000 });
+      } else {
+        window.setTimeout(trigger, 150);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleWarmup();
+    } else {
+      window.addEventListener('load', scheduleWarmup, { once: true });
+    }
 
     let listening = false;
     new IntersectionObserver(
       (entries) => {
-        const visible = entries.some((entry) => entry.isIntersecting);
+        visible = entries.some((entry) => entry.isIntersecting);
         if (visible && !listening) {
           listening = true;
-          window.addEventListener('scroll', schedule, { passive: true });
-          schedule();
+          window.addEventListener('scroll', onScroll, { passive: true });
+          onScroll();
         } else if (!visible && listening) {
           listening = false;
-          window.removeEventListener('scroll', schedule);
+          window.removeEventListener('scroll', onScroll);
+          abortInFlight();
         }
       },
       { rootMargin: '150px 0px' }

@@ -326,7 +326,7 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
 </Base>
 
 <script>
-  import { getBikeBySlug, getBikes } from '@/services/bikes';
+  import { getBikeBySlug, getBikes, getCachedFullBikeList } from '@/services/bikes';
   import type { Bike, Category } from '@/schemas/bikes';
   import { describeApiError } from '@/lib/apiError';
   import { CATEGORY_LABELS, bikeHref, bikeImages, bikeName, bikeSpecRows, formatBikeNumber, formatPublicPrice } from '@/lib/bikeFormat';
@@ -482,8 +482,35 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
       });
     };
 
+    let lbThumbsBuilt = false;
+
+    const ensureLightboxThumbs = () => {
+      if (lbThumbsBuilt || images.length <= 1) return;
+      lbThumbsBuilt = true;
+      lbThumbs.replaceChildren(
+        ...images.map((url, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className =
+            'relative h-12 w-16 shrink-0 overflow-hidden rounded-[4px] border border-stone/25 bg-ink/40 opacity-65 transition-all hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone aria-pressed:border-stone aria-pressed:opacity-100 aria-pressed:ring-1 aria-pressed:ring-stone md:h-14 md:w-20';
+          button.setAttribute('aria-label', `Ver foto ${index + 1} de ${images.length}`);
+          button.setAttribute('aria-pressed', String(index === currentIndex));
+          const img = document.createElement('img');
+          img.alt = '';
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.className = 'absolute inset-0 size-full object-cover';
+          loadCachedBikeImage(img, url, () => button.remove());
+          button.append(img);
+          button.addEventListener('click', () => showPhoto(index));
+          return button;
+        })
+      );
+    };
+
     const openLightbox = () => {
       if (!hasRealPhoto || images.length === 0) return;
+      ensureLightboxThumbs();
       syncLightboxPhoto(currentIndex);
       if (!lightbox.open) lightbox.showModal();
     };
@@ -767,25 +794,6 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
             return button;
           })
         );
-        lbThumbs.append(
-          ...images.map((url, index) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className =
-              'relative h-12 w-16 shrink-0 overflow-hidden rounded-[4px] border border-stone/25 bg-ink/40 opacity-65 transition-all hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone aria-pressed:border-stone aria-pressed:opacity-100 aria-pressed:ring-1 aria-pressed:ring-stone md:h-14 md:w-20';
-            button.setAttribute('aria-label', `Ver foto ${index + 1} de ${images.length}`);
-            button.setAttribute('aria-pressed', String(index === 0));
-            const img = document.createElement('img');
-            img.alt = '';
-            img.loading = 'lazy';
-            img.decoding = 'async';
-            img.className = 'absolute inset-0 size-full object-cover';
-            loadCachedBikeImage(img, url, () => button.remove());
-            button.append(img);
-            button.addEventListener('click', () => showPhoto(index));
-            return button;
-          })
-        );
       }
       showPhoto(0);
     } else {
@@ -862,22 +870,44 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
     return card;
   }
 
-  /** "Hay más caminos": other bikes, same style first. Hidden when there are none or the request fails. */
+  /** "Hay más caminos": other bikes, same style first. Reuses full cached catalog when available. */
   async function loadOthers(bike: Bike) {
     const section = $<HTMLElement>('[data-otras-seccion]');
     const list = $<HTMLElement>('[data-otras]');
     try {
-      const [same, newest] = await Promise.all([
-        getBikes({ category: bike.category, pageSize: OTHERS + 1 }),
-        getBikes({ pageSize: OTHERS + 1 }),
-      ]);
+      const cachedAll = getCachedFullBikeList();
+      let pool: Bike[];
+      if (cachedAll) {
+        const same = cachedAll.filter((item) => item.category === bike.category);
+        pool = [...same, ...cachedAll];
+      } else {
+        const [same, newest] = await Promise.all([
+          getBikes({ category: bike.category, pageSize: OTHERS + 1 }),
+          getBikes({ pageSize: OTHERS + 1 }),
+        ]);
+        pool = [...same.items, ...newest.items];
+      }
       const seen = new Set([bike.id]);
-      const others = [...same.items, ...newest.items].filter((item) => !seen.has(item.id) && seen.add(item.id)).slice(0, OTHERS);
+      const others = pool.filter((item) => !seen.has(item.id) && seen.add(item.id)).slice(0, OTHERS);
       list.replaceChildren(...others.map(renderOther));
       section.hidden = others.length === 0;
     } catch (error) {
       console.error(error);
       section.hidden = true;
+    }
+  }
+
+  function scheduleOthers(bike: Bike) {
+    // Already in cache: render immediately with zero network cost
+    if (getCachedFullBikeList()) {
+      loadOthers(bike);
+      return;
+    }
+    const trigger = () => loadOthers(bike);
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(trigger, { timeout: 1200 });
+    } else {
+      window.setTimeout(trigger, 200);
     }
   }
 
@@ -891,7 +921,7 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
       }
       render(bike);
       show('ready');
-      loadOthers(bike);
+      scheduleOthers(bike);
     } catch (error) {
       const { kind, message } = describeApiError(error);
       if (kind === 'filters') {

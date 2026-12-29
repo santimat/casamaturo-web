@@ -1,5 +1,7 @@
 ---
 import '@/styles/global.css';
+import spaceGroteskLatin from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -50,10 +52,12 @@ try {
 <html lang="es">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="preload" href={spaceGroteskLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.svg" />
     {apiOrigin && <link rel="preconnect" href={apiOrigin} crossorigin />}
-    <meta name="viewport" content="width=device-width" />
     <meta name="theme-color" content="#F2EFE9" />
     <title>{title}</title>
     <meta name="description" content={description} />

@@ -1,6 +1,3 @@
-import axios from 'axios';
-import { ZodError } from 'zod';
-
 /** The API answered, but with data that doesn't match the expected shape */
 export class InvalidResponseError extends Error {
   constructor(
@@ -10,6 +7,48 @@ export class InvalidResponseError extends Error {
     super(`Respuesta inválida de ${endpoint}`, { cause });
     this.name = 'InvalidResponseError';
   }
+}
+
+/** A caller passed invalid filter values or an invalid slug */
+export class FilterValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'FilterValidationError';
+  }
+}
+
+/** The API returned a non-2xx HTTP status */
+export class ApiHttpError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly endpoint: string
+  ) {
+    super(`HTTP ${status} en ${endpoint}`);
+    this.name = 'ApiHttpError';
+  }
+}
+
+/** The request exceeded the configured timeout */
+export class ApiTimeoutError extends Error {
+  constructor(public readonly endpoint: string) {
+    super(`Timeout al consultar ${endpoint}`);
+    this.name = 'ApiTimeoutError';
+  }
+}
+
+/** Fetch failed before receiving an HTTP response (offline, DNS, CORS, connection refused) */
+export class ApiNetworkError extends Error {
+  constructor(
+    public readonly endpoint: string,
+    cause: unknown
+  ) {
+    super(`Error de red al consultar ${endpoint}`, { cause });
+    this.name = 'ApiNetworkError';
+  }
+}
+
+export function isRequestCancelled(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError';
 }
 
 export type ApiErrorKind = 'offline' | 'unreachable' | 'timeout' | 'server' | 'request' | 'invalid' | 'filters' | 'unknown';
@@ -33,16 +72,14 @@ export function describeApiError(error: unknown): { kind: ApiErrorKind; message:
 
 function classify(error: unknown): ApiErrorKind {
   if (error instanceof InvalidResponseError) return 'invalid';
-  // The service validates filters before sending them
-  if (error instanceof ZodError) return 'filters';
-  if (axios.isAxiosError(error)) {
-    if (error.response) {
-      const { status } = error.response;
-      if (status >= 500) return 'server';
-      if (status === 400 || status === 422) return 'request';
-      return 'unreachable';
-    }
-    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') return 'timeout';
+  if (error instanceof FilterValidationError) return 'filters';
+  if (error instanceof ApiTimeoutError) return 'timeout';
+  if (error instanceof ApiHttpError) {
+    if (error.status >= 500) return 'server';
+    if (error.status === 400 || error.status === 422) return 'request';
+    return 'unreachable';
+  }
+  if (error instanceof ApiNetworkError) {
     if (typeof navigator !== 'undefined' && !navigator.onLine) return 'offline';
     return 'unreachable';
   }

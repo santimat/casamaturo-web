@@ -145,10 +145,9 @@ const pill =
 </section>
 
 <script>
-  import axios from 'axios';
   import { getBikes, getBikeFilterOptions } from '@/services/bikes';
   import type { Bike, BikeFiltersInput, Category } from '@/schemas/bikes';
-  import { describeApiError } from '@/lib/apiError';
+  import { describeApiError, isRequestCancelled } from '@/lib/apiError';
   import { CATEGORY_LABELS, bikeHref, bikeImages, bikeName, bikeSpecs, formatBikeNumber, formatPublicPrice, resultsLabel } from '@/lib/bikeFormat';
   import { loadCachedBikeImage } from '@/lib/imageCache';
   import { buildBikeInquiryUrl, buildWhatsAppUrl } from '@/lib/whatsapp';
@@ -291,8 +290,13 @@ const pill =
       reintentar.classList.toggle('hidden', !retry);
     };
 
+    let initialized = false;
+    let observer: IntersectionObserver | undefined;
+
     /** Loads page 1 (replacing the list) or the next page (appending) */
     async function load(append = false) {
+      initialized = true;
+      observer?.disconnect();
       controller?.abort();
       controller = new AbortController();
       const { signal } = controller;
@@ -329,7 +333,7 @@ const pill =
           );
         }
       } catch (error) {
-        if (axios.isCancel(error)) return; // a newer request replaced this one
+        if (isRequestCancelled(error)) return; // a newer request replaced this one
         const { kind, message } = describeApiError(error);
         console.error(`Catálogo (${kind}):`, error);
         retryAppend = append;
@@ -436,7 +440,43 @@ const pill =
     mas.addEventListener('click', () => load(true));
 
     syncClearButton();
-    loadOptions();
-    load();
+
+    // Defer the initial catalog API requests until the hero has loaded (idle) or the user
+    // approaches #catalogo — keeps initial Hero LCP/load free of competing API traffic while
+    // still having the catalog ready before the user scrolls all the way down.
+    const initCatalog = () => {
+      if (initialized) return;
+      initialized = true;
+      observer?.disconnect();
+      loadOptions();
+      load();
+    };
+
+    if (window.location.hash === `#${root.id}` || !('IntersectionObserver' in window)) {
+      initCatalog();
+    } else {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) initCatalog();
+        },
+        { rootMargin: '600px 0px' }
+      );
+      observer.observe(root);
+
+      const scheduleIdleInit = () => {
+        if (initialized) return;
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(initCatalog, { timeout: 1500 });
+        } else {
+          window.setTimeout(initCatalog, 250);
+        }
+      };
+
+      if (document.readyState === 'complete') {
+        scheduleIdleInit();
+      } else {
+        window.addEventListener('load', scheduleIdleInit, { once: true });
+      }
+    }
   });
 </script>

@@ -67,7 +67,7 @@ const { frame, parts } = art[categoria];
       parts.map((part) => (
         <div class="absolute" style={`inset: ${part.at};`}>
           <div class="absolute" style={`inset: ${part.bleed};`}>
-            <img src={src(part.name)} alt="" class="block size-full max-w-none" />
+            <img src={src(part.name)} alt="" loading="lazy" decoding="async" class="block size-full max-w-none" />
           </div>
         </div>
       ))

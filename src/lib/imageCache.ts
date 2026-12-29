@@ -24,6 +24,7 @@ interface CacheEntry {
 
 let memoryCache: Map<string, CacheEntry> | null = null;
 const preconnectedOrigins = new Set<string>();
+let saveScheduled = false;
 
 function loadCache(): Map<string, CacheEntry> {
   if (memoryCache) return memoryCache;
@@ -46,7 +47,8 @@ function loadCache(): Map<string, CacheEntry> {
   return memoryCache;
 }
 
-function saveCache(cache: Map<string, CacheEntry>): void {
+function flushCache(cache: Map<string, CacheEntry>): void {
+  saveScheduled = false;
   if (typeof localStorage === 'undefined') return;
   const now = Date.now();
   for (const [key, entry] of cache) {
@@ -62,6 +64,13 @@ function saveCache(cache: Map<string, CacheEntry>): void {
   } catch {
     // Ignore quota / storage errors
   }
+}
+
+/** Coalesces bursts of cache writes (e.g. rendering 12 catalog cards) into one localStorage write */
+function saveCache(cache: Map<string, CacheEntry>): void {
+  if (typeof localStorage === 'undefined' || saveScheduled) return;
+  saveScheduled = true;
+  queueMicrotask(() => flushCache(cache));
 }
 
 /** Parses `X-Amz-Date` + `X-Amz-Expires` from an S3/B2 presigned URL into a UTC epoch ms timestamp */
