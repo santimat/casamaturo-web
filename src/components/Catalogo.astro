@@ -34,8 +34,8 @@ const pill =
 
   <!-- Búsqueda y filtros -->
   <form class="flex flex-col gap-3.5 px-6 md:gap-5 md:px-20" role="search" data-filtros>
-    <div class="flex flex-col gap-2 md:flex-row md:gap-3">
-      <label class="relative block min-w-0 md:flex-1">
+    <div class="flex flex-col gap-2 lg:flex-row lg:gap-3">
+      <label class="relative block min-w-0 lg:flex-1">
         <span class="sr-only">Buscar bicicleta</span>
         <img src={search.src} alt="" class="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" />
         <input
@@ -43,19 +43,26 @@ const pill =
           name="q"
           maxlength="100"
           autocomplete="off"
-          placeholder="Buscar por modelo, rodado o estilo…"
+          placeholder="Buscar por marca, modelo, rodado, color o tipo…"
           class:list={[field, 'min-h-[46px] py-[13px] pr-4 pl-10 placeholder:text-muted']}
         />
       </label>
-      <div class="flex gap-2 md:contents">
-        <label class="relative block min-w-0 flex-1 md:w-[160px] md:flex-none">
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:contents">
+        <label class="relative block min-w-0 lg:w-[156px] lg:shrink-0">
+          <span class="sr-only">Rodado</span>
+          <select name="wheelSize" class:list={[field, 'themed-select min-h-[46px] py-[13px] pr-10 pl-4']} disabled>
+            <option value="">Rodado</option>
+          </select>
+          <img src={chevron.src} alt="" class="pointer-events-none absolute top-1/2 right-3.5 size-3.5 -translate-y-1/2" />
+        </label>
+        <label class="relative block min-w-0 lg:w-[144px] lg:shrink-0">
           <span class="sr-only">Talle</span>
           <select name="frameSize" class:list={[field, 'themed-select min-h-[46px] py-[13px] pr-10 pl-4']} disabled>
             <option value="">Talle</option>
           </select>
           <img src={chevron.src} alt="" class="pointer-events-none absolute top-1/2 right-3.5 size-3.5 -translate-y-1/2" />
         </label>
-        <label class="relative block w-[202px] shrink-0 md:w-[210px]">
+        <label class="relative col-span-2 block min-w-0 sm:col-span-1 lg:w-[205px] lg:shrink-0">
           <span class="sr-only">Ordenar por precio</span>
           <select name="sort" class:list={[field, 'themed-select min-h-[46px] py-[13px] pr-10 pl-4']}>
             <option value="">Ordenar por precio</option>
@@ -77,7 +84,17 @@ const pill =
       >
         <button type="button" class={pill} aria-pressed="true" data-categoria="">Todas</button>
       </div>
-      <p class="shrink-0 text-[13px] leading-normal text-muted" aria-live="polite" data-resultados>Cargando bicicletas…</p>
+      <div class="flex shrink-0 items-center justify-between gap-4 md:justify-end">
+        <p class="shrink-0 text-[13px] leading-normal text-muted" aria-live="polite" data-resultados>Cargando bicicletas…</p>
+        <button
+          type="button"
+          class="hidden items-center gap-1.5 text-[13px] leading-normal font-medium text-ink underline decoration-control underline-offset-4 transition-colors hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          data-limpiar
+        >
+          <span aria-hidden="true">✕</span>
+          Limpiar filtros
+        </button>
+      </div>
     </div>
   </form>
 
@@ -90,15 +107,24 @@ const pill =
       <p class="hidden max-w-[440px] text-sm leading-relaxed text-muted" data-estado-subtitulo>
         Escribinos por WhatsApp y te asesoramos para conseguir la bicicleta que estás buscando.
       </p>
-      <a
-        href="#"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="hidden items-center justify-center rounded-[4px] bg-ink px-6 py-3 text-sm leading-6 font-medium text-ivory transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-        data-solicitar
-      >
-        Solicitar bicicleta
-      </a>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden items-center justify-center rounded-[4px] bg-ink px-6 py-3 text-sm leading-6 font-medium text-ivory transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          data-solicitar
+        >
+          Solicitar bicicleta
+        </a>
+        <button
+          type="button"
+          class="hidden rounded-[4px] border border-control px-[22px] py-3 text-sm leading-6 font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-stone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          data-limpiar-estado
+        >
+          Limpiar filtros
+        </button>
+      </div>
       <button type="button" class="hidden rounded-[4px] border border-control px-[22px] py-3 text-sm leading-6 font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-stone" data-reintentar>
         Reintentar
       </button>
@@ -135,15 +161,18 @@ const pill =
     const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
     const form = $<HTMLFormElement>('[data-filtros]');
     const q = form.elements.namedItem('q') as HTMLInputElement;
+    const wheelSize = form.elements.namedItem('wheelSize') as HTMLSelectElement;
     const frameSize = form.elements.namedItem('frameSize') as HTMLSelectElement;
     const sort = form.elements.namedItem('sort') as HTMLSelectElement;
     const pills = $<HTMLElement>('[data-categorias]');
     const lista = $<HTMLElement>('[data-lista]');
     const resultados = $<HTMLElement>('[data-resultados]');
+    const limpiar = $<HTMLButtonElement>('[data-limpiar]');
     const estado = $<HTMLElement>('[data-estado]');
     const estadoTexto = $<HTMLElement>('[data-estado-texto]');
     const estadoSubtitulo = $<HTMLElement>('[data-estado-subtitulo]');
     const solicitar = $<HTMLAnchorElement>('[data-solicitar]');
+    const limpiarEstado = $<HTMLButtonElement>('[data-limpiar-estado]');
     const reintentar = $<HTMLButtonElement>('[data-reintentar]');
     const masWrap = $<HTMLElement>('[data-mas-wrap]');
     const mas = $<HTMLButtonElement>('[data-mas]');
@@ -164,10 +193,19 @@ const pill =
     const filters = (): BikeFiltersInput => ({
       q: q.value,
       category,
+      wheelSize: wheelSize.value,
       frameSize: frameSize.value,
       sort: sort.value || 'newest',
       pageSize: PAGE_SIZE,
     });
+
+    const hasActiveFilters = () => Boolean(q.value.trim() || category || wheelSize.value || frameSize.value || sort.value);
+
+    const syncClearButton = () => {
+      const active = hasActiveFilters();
+      limpiar.classList.toggle('hidden', !active);
+      limpiar.classList.toggle('inline-flex', active);
+    };
 
     const setText = (card: Element, slot: string, text: string | null) => {
       const el = card.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
@@ -230,6 +268,7 @@ const pill =
       if (category && category in CATEGORY_LABELS) {
         details.push(`Categoría: ${CATEGORY_LABELS[category as Category].name}`);
       }
+      if (wheelSize.value) details.push(`Rodado: ${wheelSize.value}`);
       if (frameSize.value) details.push(`Talle: ${frameSize.value}`);
 
       const intro = 'Hola Casa Maturo! Estaba buscando una bicicleta en el catálogo y no la encontré.';
@@ -245,6 +284,7 @@ const pill =
       estadoSubtitulo.classList.toggle('hidden', !requestBike);
       solicitar.classList.toggle('hidden', !requestBike);
       solicitar.classList.toggle('inline-flex', requestBike);
+      limpiarEstado.classList.toggle('hidden', !requestBike);
       if (requestBike) {
         solicitar.href = buildWhatsAppUrl(buildRequestMessage());
       }
@@ -282,7 +322,7 @@ const pill =
         masWrap.classList.toggle('hidden', !pagination.hasNextPage);
         masWrap.classList.toggle('flex', pagination.hasNextPage);
         if (!total && !pagination.hasNextPage) {
-          const hasFilters = Boolean(q.value.trim() || category || frameSize.value);
+          const hasFilters = Boolean(q.value.trim() || category || wheelSize.value || frameSize.value);
           showState(
             hasFilters ? 'No encontramos bicis con esos filtros.' : 'No hay bicicletas cargadas aún.',
             { requestBike: hasFilters },
@@ -302,7 +342,7 @@ const pill =
           lista.replaceChildren();
           resultados.textContent = '';
         }
-        const hasFilters = Boolean(q.value.trim() || category || frameSize.value);
+        const hasFilters = Boolean(q.value.trim() || category || wheelSize.value || frameSize.value);
         const errorText =
           (kind === 'request' || kind === 'filters') && !hasFilters
             ? 'No pudimos obtener las bicicletas en este momento. Intentá de nuevo.'
@@ -328,6 +368,9 @@ const pill =
             return button;
           })
         );
+        const sortedWheelSizes = [...options.wheelSizes].sort((a, b) => Number.parseFloat(a) - Number.parseFloat(b));
+        wheelSize.append(...sortedWheelSizes.map((size) => new Option(`Rodado ${size}`, size)));
+        wheelSize.disabled = sortedWheelSizes.length === 0;
         frameSize.append(...options.frameSizes.map((size) => new Option(`Talle ${size}`, size)));
         frameSize.disabled = options.frameSizes.length === 0;
         optionsLoaded = true;
@@ -341,19 +384,49 @@ const pill =
       if (!button || button.getAttribute('aria-pressed') === 'true') return;
       category = button.dataset.categoria ?? '';
       pills.querySelectorAll('[data-categoria]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      syncClearButton();
       load();
     });
 
     let debounce = 0;
+    const clearFilters = () => {
+      if (!hasActiveFilters()) return;
+      window.clearTimeout(debounce);
+      q.value = '';
+      wheelSize.value = '';
+      frameSize.value = '';
+      sort.value = '';
+      category = '';
+      pills.querySelectorAll<HTMLButtonElement>('[data-categoria]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.categoria === ''));
+      });
+      syncClearButton();
+      load();
+    };
+
     q.addEventListener('input', () => {
+      syncClearButton();
       window.clearTimeout(debounce);
       debounce = window.setTimeout(() => load(), 300);
     });
-    frameSize.addEventListener('change', () => load());
-    sort.addEventListener('change', () => load());
+    wheelSize.addEventListener('change', () => {
+      syncClearButton();
+      load();
+    });
+    frameSize.addEventListener('change', () => {
+      syncClearButton();
+      load();
+    });
+    sort.addEventListener('change', () => {
+      syncClearButton();
+      load();
+    });
+    limpiar.addEventListener('click', clearFilters);
+    limpiarEstado.addEventListener('click', clearFilters);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       window.clearTimeout(debounce);
+      syncClearButton();
       load();
     });
     reintentar.addEventListener('click', () => {
@@ -362,6 +435,7 @@ const pill =
     });
     mas.addEventListener('click', () => load(true));
 
+    syncClearButton();
     loadOptions();
     load();
   });

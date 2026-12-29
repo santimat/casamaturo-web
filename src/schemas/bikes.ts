@@ -79,6 +79,7 @@ export const BikeSchema = z.object({
   maxWeightKg: z.number().nullable(),
   /** Image URLs (e.g. Backblaze presigned URLs), in order (the first one is the cover) */
   images: z.array(z.string()).nullable(),
+  keywords: z.array(z.string()).nullable().optional(),
   isActive: z.boolean().nullable(),
   createdAt: z.string().nullable(),
   updatedAt: z.string().nullable(),
