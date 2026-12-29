@@ -4,14 +4,40 @@ import '@/styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  image?: string;
+  imageAlt?: string;
 }
 
 const maxWidth = '1600px';
 
 const {
   title,
-  description = 'Casa Maturo: bicicletas para cada forma de moverte. Gravel, urbanas y MTB.',
+  description = 'Descubrí el catálogo de Casa Maturo: bicicletas MTB, urbanas, playeras, plegables e infantiles. Asesoramiento personalizado por WhatsApp y envíos a todo el país.',
+  image = '/og-preview.png',
+  imageAlt = 'Casa Maturo — Tu próxima gran vuelta. Catálogo de bicicletas.',
 } = Astro.props;
+
+const rawSite =
+  import.meta.env.PUBLIC_SITE_URL ||
+  Astro.site?.toString() ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : '');
+
+const resolveAbsoluteUrl = (path: string) => {
+  if (/^https?:\/\//i.test(path)) return path;
+  if (!rawSite) return path;
+  try {
+    return new URL(path, rawSite).toString();
+  } catch {
+    return path;
+  }
+};
+
+const ogImageUrl = resolveAbsoluteUrl(image);
+const canonicalUrl = rawSite ? resolveAbsoluteUrl(Astro.url.pathname) : null;
 
 let apiOrigin: string | null = null;
 try {
@@ -28,8 +54,31 @@ try {
     <link rel="icon" href="/favicon.svg" />
     {apiOrigin && <link rel="preconnect" href={apiOrigin} crossorigin />}
     <meta name="viewport" content="width=device-width" />
-    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F2EFE9" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+    <!-- Open Graph (WhatsApp, Facebook, LinkedIn, Telegram, iMessage) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Casa Maturo" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={ogImageUrl} />
+    {ogImageUrl.startsWith('https://') && <meta property="og:image:secure_url" content={ogImageUrl} />}
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
   </head>
   <body class="bg-stone text-ink antialiased" style={`--site-max: ${maxWidth};`}>
     <div class="mx-auto w-full max-w-[var(--site-max)]">
