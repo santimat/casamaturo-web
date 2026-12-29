@@ -66,6 +66,16 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
             <div class="relative grid size-full place-items-center" data-f="media"></div>
             <button
               type="button"
+              data-f="expand"
+              aria-label="Ampliar foto"
+              class="absolute top-3 right-3 z-10 hidden size-10 items-center justify-center rounded-full border border-hairline bg-ivory/85 text-ink shadow-sm backdrop-blur-xs transition-colors hover:border-ink hover:bg-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+              </svg>
+            </button>
+            <button
+              type="button"
               data-f="prev"
               aria-label="Foto anterior"
               class="absolute top-1/2 left-3 z-10 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-ivory/85 text-ink shadow-sm backdrop-blur-xs transition-colors hover:border-ink hover:bg-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -142,6 +152,93 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
       </section>
     </div>
   </main>
+
+  <!-- Visor de fotos fullscreen (mobile + desktop) -->
+  <dialog
+    data-lightbox
+    aria-label="Visor de fotos"
+    class="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent p-0 text-stone backdrop:bg-ink/95 backdrop:backdrop-blur-xs open:flex open:flex-col"
+  >
+    <div class="flex shrink-0 items-center justify-between gap-4 px-4 py-3 md:px-6 md:py-4">
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="font-heading text-xs font-medium tracking-[0.12em] text-stone/80 tabular-nums" data-lb="counter"></span>
+        <span class="hidden truncate text-sm text-stone/70 sm:inline" data-lb="title"></span>
+      </div>
+      <div class="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          data-lb="zoom"
+          aria-label="Acercar foto"
+          aria-pressed="false"
+          class="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-stone/20 bg-ink/70 px-3 text-xs font-medium text-stone transition-colors hover:border-stone/50 hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone"
+        >
+          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-lb="zoom-in-icon">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5M11 8v6M8 11h6" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="hidden size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-lb="zoom-out-icon">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5M8 11h6" />
+          </svg>
+          <span class="hidden sm:inline" data-lb="zoom-label">Zoom</span>
+        </button>
+        <button
+          type="button"
+          data-lb="close"
+          aria-label="Cerrar visor"
+          class="inline-flex size-11 items-center justify-center rounded-full border border-stone/20 bg-ink/70 text-stone transition-colors hover:border-stone/50 hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone"
+        >
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="relative flex min-h-0 flex-1 touch-none items-center justify-center overflow-hidden px-3 py-2 md:px-16"
+      data-lb="stage"
+    >
+      <img
+        alt=""
+        draggable="false"
+        class="max-h-full max-w-full cursor-zoom-in rounded-[4px] object-contain select-none will-change-transform"
+        data-lb="img"
+      />
+      <button
+        type="button"
+        data-lb="prev"
+        aria-label="Foto anterior"
+        class="absolute top-1/2 left-3 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-stone/20 bg-ink/70 text-stone backdrop-blur-xs transition-colors hover:border-stone/50 hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone md:left-6 md:size-12"
+      >
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        data-lb="next"
+        aria-label="Foto siguiente"
+        class="absolute top-1/2 right-3 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-stone/20 bg-ink/70 text-stone backdrop-blur-xs transition-colors hover:border-stone/50 hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone md:right-6 md:size-12"
+      >
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+    </div>
+
+    <div
+      class="hidden shrink-0 justify-center px-4 pt-2 pb-4 md:pb-5"
+      data-lb="thumbs-wrap"
+    >
+      <div
+        class="flex max-w-full gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]"
+        role="group"
+        aria-label="Miniaturas de la bicicleta"
+        data-lb="thumbs"
+      ></div>
+    </div>
+  </dialog>
 
   <SiteFooter />
 
@@ -288,6 +385,7 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
 
     const mediaWrap = $<HTMLElement>('[data-f="media-wrap"]');
     const media = $<HTMLElement>('[data-f="media"]');
+    const expandBtn = $<HTMLButtonElement>('[data-f="expand"]');
     const prevBtn = $<HTMLButtonElement>('[data-f="prev"]');
     const nextBtn = $<HTMLButtonElement>('[data-f="next"]');
     const thumbs = $<HTMLElement>('[data-f="thumbs"]');
@@ -295,11 +393,111 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
     const images = bikeImages(bike);
     const hasMultiple = images.length > 1;
     let currentIndex = 0;
+    let hasRealPhoto = false;
+
+    // Lightbox elements
+    const lightbox = $<HTMLDialogElement>('[data-lightbox]');
+    const lbStage = lightbox.querySelector<HTMLElement>('[data-lb="stage"]')!;
+    const lbImg = lightbox.querySelector<HTMLImageElement>('[data-lb="img"]')!;
+    const lbCounter = lightbox.querySelector<HTMLElement>('[data-lb="counter"]')!;
+    const lbTitle = lightbox.querySelector<HTMLElement>('[data-lb="title"]')!;
+    const lbPrev = lightbox.querySelector<HTMLButtonElement>('[data-lb="prev"]')!;
+    const lbNext = lightbox.querySelector<HTMLButtonElement>('[data-lb="next"]')!;
+    const lbZoomBtn = lightbox.querySelector<HTMLButtonElement>('[data-lb="zoom"]')!;
+    const lbZoomInIcon = lightbox.querySelector<SVGElement>('[data-lb="zoom-in-icon"]')!;
+    const lbZoomOutIcon = lightbox.querySelector<SVGElement>('[data-lb="zoom-out-icon"]')!;
+    const lbZoomLabel = lightbox.querySelector<HTMLElement>('[data-lb="zoom-label"]')!;
+    const lbClose = lightbox.querySelector<HTMLButtonElement>('[data-lb="close"]')!;
+    const lbThumbsWrap = lightbox.querySelector<HTMLElement>('[data-lb="thumbs-wrap"]')!;
+    const lbThumbs = lightbox.querySelector<HTMLElement>('[data-lb="thumbs"]')!;
 
     prevBtn.classList.toggle('md:flex', hasMultiple);
     nextBtn.classList.toggle('md:flex', hasMultiple);
 
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+
+    const clampPan = () => {
+      if (scale <= 1) {
+        panX = 0;
+        panY = 0;
+        return;
+      }
+      const rect = lbImg.getBoundingClientRect();
+      const baseW = rect.width / scale;
+      const baseH = rect.height / scale;
+      const maxX = Math.max(0, (baseW * (scale - 1)) / 2);
+      const maxY = Math.max(0, (baseH * (scale - 1)) / 2);
+      panX = Math.max(-maxX, Math.min(maxX, panX));
+      panY = Math.max(-maxY, Math.min(maxY, panY));
+    };
+
+    const applyTransform = (animate = false) => {
+      clampPan();
+      lbImg.style.transition = animate ? 'transform 180ms ease-out' : 'none';
+      lbImg.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
+      const zoomed = scale > 1.01;
+      lbImg.classList.toggle('cursor-zoom-in', !zoomed);
+      lbImg.classList.toggle('cursor-grab', zoomed);
+      lbZoomBtn.setAttribute('aria-pressed', String(zoomed));
+      lbZoomBtn.setAttribute('aria-label', zoomed ? 'Alejar foto' : 'Acercar foto');
+      lbZoomInIcon.classList.toggle('hidden', zoomed);
+      lbZoomOutIcon.classList.toggle('hidden', !zoomed);
+      lbZoomLabel.textContent = zoomed ? '1×' : 'Zoom';
+    };
+
+    const resetZoom = (animate = false) => {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      applyTransform(animate);
+    };
+
+    const toggleZoom = () => {
+      if (scale > 1.01) {
+        resetZoom(true);
+      } else {
+        scale = 2;
+        panX = 0;
+        panY = 0;
+        applyTransform(true);
+      }
+    };
+
+    const syncLightboxPhoto = (index: number) => {
+      const url = images[index];
+      if (!url) return;
+      resetZoom(false);
+      lbImg.alt = images.length > 1 ? `${name} — foto ${index + 1} de ${images.length}` : name;
+      loadCachedBikeImage(lbImg, url);
+      lbCounter.textContent = images.length > 1 ? `${index + 1} / ${images.length}` : '1 / 1';
+      lbTitle.textContent = name;
+      lbThumbs.querySelectorAll<HTMLButtonElement>('button').forEach((btn, i) => {
+        const active = i === index;
+        btn.setAttribute('aria-pressed', String(active));
+        if (active) {
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }
+      });
+    };
+
+    const openLightbox = () => {
+      if (!hasRealPhoto || images.length === 0) return;
+      syncLightboxPhoto(currentIndex);
+      if (!lightbox.open) lightbox.showModal();
+    };
+
+    const closeLightbox = () => {
+      if (lightbox.open) lightbox.close();
+      resetZoom(false);
+    };
+
     const showIllustration = () => {
+      hasRealPhoto = false;
+      expandBtn.classList.add('hidden');
+      expandBtn.classList.remove('flex');
+      media.classList.remove('cursor-zoom-in');
       media.replaceChildren(artTemplate.content.cloneNode(true));
       media.setAttribute('role', 'img');
       media.setAttribute('aria-label', `Ilustración de ${name}, vista lateral`);
@@ -308,6 +506,7 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
 
     const showPhoto = (index: number) => {
       currentIndex = index;
+      hasRealPhoto = true;
       const url = images[index];
       const img = document.createElement('img');
       img.alt = images.length > 1 ? `${name} — foto ${index + 1} de ${images.length}` : name;
@@ -318,6 +517,9 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
       loadCachedBikeImage(img, url, showIllustration);
       media.removeAttribute('role');
       media.removeAttribute('aria-label');
+      media.classList.add('cursor-zoom-in');
+      expandBtn.classList.remove('hidden');
+      expandBtn.classList.add('flex');
       media.replaceChildren(img);
       fill('media-caption', images.length > 1 ? `Foto ${index + 1} de ${images.length}` : 'Foto del producto');
       thumbs.querySelectorAll<HTMLButtonElement>('button').forEach((btn, i) => {
@@ -327,6 +529,7 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
           btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
         }
       });
+      if (lightbox.open) syncLightboxPhoto(index);
     };
 
     const stepPhoto = (delta: number) => {
@@ -335,12 +538,31 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
       showPhoto(nextIndex);
     };
 
-    prevBtn.onclick = () => stepPhoto(-1);
-    nextBtn.onclick = () => stepPhoto(1);
+    prevBtn.onclick = (event) => {
+      event.stopPropagation();
+      stepPhoto(-1);
+    };
+    nextBtn.onclick = (event) => {
+      event.stopPropagation();
+      stepPhoto(1);
+    };
+    expandBtn.onclick = (event) => {
+      event.stopPropagation();
+      openLightbox();
+    };
 
     let touchStartX = 0;
     let touchStartY = 0;
     let trackingTouch = false;
+    let justSwiped = false;
+
+    media.onclick = () => {
+      if (justSwiped) {
+        justSwiped = false;
+        return;
+      }
+      openLightbox();
+    };
 
     mediaWrap.ontouchstart = (event) => {
       if (!hasMultiple || event.touches.length !== 1) return;
@@ -355,12 +577,174 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
       const dx = event.changedTouches[0].clientX - touchStartX;
       const dy = event.changedTouches[0].clientY - touchStartY;
       if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+        justSwiped = true;
         stepPhoto(dx < 0 ? 1 : -1);
       }
     };
 
+    // Lightbox navigation & controls
+    lbPrev.classList.toggle('flex', hasMultiple);
+    lbPrev.classList.toggle('hidden', !hasMultiple);
+    lbNext.classList.toggle('flex', hasMultiple);
+    lbNext.classList.toggle('hidden', !hasMultiple);
+    lbThumbsWrap.classList.toggle('flex', hasMultiple);
+    lbThumbsWrap.classList.toggle('hidden', !hasMultiple);
+
+    lbPrev.onclick = () => stepPhoto(-1);
+    lbNext.onclick = () => stepPhoto(1);
+    lbZoomBtn.onclick = () => toggleZoom();
+    lbClose.onclick = () => closeLightbox();
+
+    lightbox.onkeydown = (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepPhoto(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepPhoto(1);
+      } else if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        scale = Math.min(3, scale + 0.5);
+        applyTransform(true);
+      } else if (event.key === '-' || event.key === '0') {
+        event.preventDefault();
+        resetZoom(true);
+      }
+    };
+
+    // Click on dark stage background closes lightbox
+    lbStage.onclick = (event) => {
+      if (event.target === lbStage) closeLightbox();
+    };
+
+    // Desktop drag-to-pan when zoomed, click to toggle zoom
+    let mouseDragging = false;
+    let mouseMoved = false;
+    let mouseStartX = 0;
+    let mouseStartY = 0;
+    let panOriginX = 0;
+    let panOriginY = 0;
+
+    lbImg.onmousedown = (event) => {
+      if (event.button !== 0 || scale <= 1.01) return;
+      event.preventDefault();
+      mouseDragging = true;
+      mouseMoved = false;
+      mouseStartX = event.clientX;
+      mouseStartY = event.clientY;
+      panOriginX = panX;
+      panOriginY = panY;
+      lbImg.classList.add('cursor-grabbing');
+    };
+
+    window.onmousemove = (event) => {
+      if (!mouseDragging) return;
+      const dx = event.clientX - mouseStartX;
+      const dy = event.clientY - mouseStartY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) mouseMoved = true;
+      panX = panOriginX + dx;
+      panY = panOriginY + dy;
+      applyTransform(false);
+    };
+
+    window.onmouseup = () => {
+      if (!mouseDragging) return;
+      mouseDragging = false;
+      lbImg.classList.remove('cursor-grabbing');
+    };
+
+    let lastTouchTime = 0;
+
+    lbImg.onclick = (event) => {
+      event.stopPropagation();
+      if (Date.now() - lastTouchTime < 400) return;
+      if (mouseMoved) {
+        mouseMoved = false;
+        return;
+      }
+      toggleZoom();
+    };
+
+    // Mobile touch: swipe left/right to navigate, swipe down to close, double-tap & pinch to zoom, 1-finger pan
+    let lbTouchStartX = 0;
+    let lbTouchStartY = 0;
+    let lbTouchPanX = 0;
+    let lbTouchPanY = 0;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let lastTapTime = 0;
+    let lbTouchMode: 'none' | 'swipe' | 'pan' | 'pinch' = 'none';
+
+    const touchDistance = (t1: Touch, t2: Touch) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+    lbStage.ontouchstart = (event) => {
+      if (event.touches.length === 2) {
+        lbTouchMode = 'pinch';
+        pinchStartDist = touchDistance(event.touches[0], event.touches[1]);
+        pinchStartScale = scale;
+      } else if (event.touches.length === 1) {
+        lbTouchStartX = event.touches[0].clientX;
+        lbTouchStartY = event.touches[0].clientY;
+        lbTouchPanX = panX;
+        lbTouchPanY = panY;
+        lbTouchMode = scale > 1.01 ? 'pan' : 'swipe';
+      }
+    };
+
+    lbStage.ontouchmove = (event) => {
+      if (lbTouchMode === 'pinch' && event.touches.length === 2 && pinchStartDist > 0) {
+        event.preventDefault();
+        const ratio = touchDistance(event.touches[0], event.touches[1]) / pinchStartDist;
+        scale = Math.max(1, Math.min(3, pinchStartScale * ratio));
+        applyTransform(false);
+      } else if (lbTouchMode === 'pan' && event.touches.length === 1) {
+        event.preventDefault();
+        panX = lbTouchPanX + (event.touches[0].clientX - lbTouchStartX);
+        panY = lbTouchPanY + (event.touches[0].clientY - lbTouchStartY);
+        applyTransform(false);
+      }
+    };
+
+    lbStage.ontouchend = (event) => {
+      lastTouchTime = Date.now();
+      if (lbTouchMode === 'pinch') {
+        if (event.touches.length < 2) {
+          lbTouchMode = 'none';
+          if (scale < 1.05) resetZoom(true);
+        }
+        return;
+      }
+
+      if (lbTouchMode === 'swipe' && event.changedTouches.length > 0) {
+        const dx = event.changedTouches[0].clientX - lbTouchStartX;
+        const dy = event.changedTouches[0].clientY - lbTouchStartY;
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) {
+          stepPhoto(dx < 0 ? 1 : -1);
+          lbTouchMode = 'none';
+          return;
+        }
+        if (dy >= 90 && Math.abs(dy) > Math.abs(dx)) {
+          closeLightbox();
+          lbTouchMode = 'none';
+          return;
+        }
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && event.target === lbImg) {
+          const now = Date.now();
+          if (now - lastTapTime < 280) {
+            event.preventDefault();
+            toggleZoom();
+            lastTapTime = 0;
+          } else {
+            lastTapTime = now;
+          }
+        }
+      }
+      lbTouchMode = 'none';
+    };
+
     thumbs.replaceChildren();
     thumbs.hidden = !hasMultiple;
+    lbThumbs.replaceChildren();
     if (images.length > 0) {
       if (images.length > 1) {
         thumbs.append(
@@ -375,6 +759,25 @@ const consultar = 'rounded-[4px] bg-ink text-stone transition-opacity hover:opac
             img.alt = '';
             img.loading = 'lazy';
             if (index > 0) img.fetchPriority = 'low';
+            img.decoding = 'async';
+            img.className = 'absolute inset-0 size-full object-cover';
+            loadCachedBikeImage(img, url, () => button.remove());
+            button.append(img);
+            button.addEventListener('click', () => showPhoto(index));
+            return button;
+          })
+        );
+        lbThumbs.append(
+          ...images.map((url, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className =
+              'relative h-12 w-16 shrink-0 overflow-hidden rounded-[4px] border border-stone/25 bg-ink/40 opacity-65 transition-all hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone aria-pressed:border-stone aria-pressed:opacity-100 aria-pressed:ring-1 aria-pressed:ring-stone md:h-14 md:w-20';
+            button.setAttribute('aria-label', `Ver foto ${index + 1} de ${images.length}`);
+            button.setAttribute('aria-pressed', String(index === 0));
+            const img = document.createElement('img');
+            img.alt = '';
+            img.loading = 'lazy';
             img.decoding = 'async';
             img.className = 'absolute inset-0 size-full object-cover';
             loadCachedBikeImage(img, url, () => button.remove());
